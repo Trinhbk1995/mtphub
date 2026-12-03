@@ -1,3 +1,5 @@
+// Tệp dữ liệu công khai tự động đồng bộ từ Trang Quản Trị Admin MTP Hub
+// Dùng cho cả chế độ Hosting tĩnh 0đ (Cloudflare Pages / Vercel / GitHub Pages)
 window.MTPHUB_DEFAULT_DATA = {
   "settings": {
     "brandName": "MTP HUB",
@@ -114,14 +116,6 @@ window.MTPHUB_DEFAULT_DATA = {
           "price": 99000,
           "originalPrice": 499000,
           "popular": false
-        },
-        {
-          "id": "lifetime",
-          "name": "Vĩnh Viễn VIP",
-          "duration": "Trọn đời + Update Free",
-          "price": 139000,
-          "originalPrice": 999000,
-          "popular": true
         }
       ]
     },
