@@ -105,7 +105,7 @@ window.MTPHUB_DEFAULT_DATA = {
           "id": "1m",
           "name": "Gói 1 Tháng",
           "duration": "30 ngày",
-          "price": 19000,
+          "price": 1,
           "originalPrice": 299000,
           "popular": false
         },
@@ -113,7 +113,7 @@ window.MTPHUB_DEFAULT_DATA = {
           "id": "6m",
           "name": "Gói 6 Tháng",
           "duration": "180 ngày",
-          "price": 99000,
+          "price": 1,
           "originalPrice": 499000,
           "popular": false
         },
