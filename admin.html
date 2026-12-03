@@ -77,6 +77,9 @@
       <button class="admin-nav-btn" data-tab="tools" onclick="switchAdminTab('tools')">
         🛠️ Quản Lý Tool & Giá
       </button>
+      <button class="admin-nav-btn" data-tab="services" onclick="switchAdminTab('services')">
+        💎 Dịch Vụ & Tài Khoản
+      </button>
       <button class="admin-nav-btn" data-tab="vietqr" onclick="switchAdminTab('vietqr')">
         🏦 Ngân Hàng VietQR
       </button>
@@ -177,6 +180,36 @@
                 </tr>
               </thead>
               <tbody id="adminToolsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2B: QUẢN LÝ DỊCH VỤ SỐ & TÀI KHOẢN -->
+      <section id="tab-services" class="admin-tab-section" style="display:none;">
+        <div class="panel-card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;">
+            <div>
+              <h2 style="font-size:18px; font-weight:800;">💎 Kho Tài Khoản, VPN, Proxy & Mail (Đã cài giá x2)</h2>
+              <p style="font-size:13px; color:var(--text-secondary);">Sửa giá bán, thêm gói mới hoặc xóa gói — sau đó bấm "🚀 Cập Nhật Lên mtphub.com" ở góc trên bên phải.</p>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <select id="adminSvcGroupFilter" class="input-control" style="width:auto;" onchange="renderAdminServices()"></select>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openServiceItemEditor(null, null)">➕ Thêm Gói Dịch Vụ</button>
+            </div>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Nhóm</th>
+                  <th>Tên Gói Dịch Vụ</th>
+                  <th>Giá Bán (VNĐ)</th>
+                  <th>Thao Tác</th>
+                </tr>
+              </thead>
+              <tbody id="adminServicesBody"></tbody>
             </table>
           </div>
         </div>
@@ -495,6 +528,47 @@
           <div style="display:flex; gap:10px;">
             <button type="button" class="btn btn-outline" onclick="closeAdminModal('toolEditorModal')">Đóng</button>
             <button type="submit" class="btn btn-primary">💾 Lưu Phần Mềm</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL THÊM / SỬA GÓI DỊCH VỤ SỐ & TÀI KHOẢN
+       ====================================================================== -->
+  <div id="serviceItemModal" class="modal-backdrop" onclick="if(event.target.id==='serviceItemModal') closeAdminModal('serviceItemModal')">
+    <div class="modal-panel purple-glow" style="max-width:560px;">
+      <button class="modal-close" onclick="closeAdminModal('serviceItemModal')">✕</button>
+      <div class="modal-title" id="svcModalTitle">💎 Chỉnh Sửa Gói Dịch Vụ</div>
+
+      <form onsubmit="saveServiceItemFromModal(event)">
+        <input type="hidden" id="editSvcItemId" />
+        <div class="form-group">
+          <label class="field-label">Nhóm Thương Hiệu *</label>
+          <select id="editSvcGroupId" class="input-control" required></select>
+        </div>
+        <div class="form-group">
+          <label class="field-label">Tên Gói Dịch Vụ *</label>
+          <input type="text" id="editSvcName" class="input-control" required placeholder="VD: YouTube Premium 6 Tháng — Bảo hành Full" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label class="field-label">Giá Bán (VNĐ) *</label>
+            <input type="number" id="editSvcPrice" class="input-control mono" required min="0" placeholder="VD: 440000" />
+          </div>
+          <div class="form-group">
+            <label class="field-label">Nhãn Ngắn (phân cách dấu phẩy)</label>
+            <input type="text" id="editSvcTags" class="input-control" placeholder="Bảo hành Full, 6 Tháng" />
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-top:12px;">
+          <label style="display:flex; align-items:center; gap:7px; font-size:13.5px; cursor:pointer;">
+            <input type="checkbox" id="editSvcPopular" /> Đánh dấu gói nổi bật (Hot)
+          </label>
+          <div style="display:flex; gap:10px;">
+            <button type="button" class="btn btn-outline" onclick="closeAdminModal('serviceItemModal')">Đóng</button>
+            <button type="submit" class="btn btn-primary">💾 Lưu Gói</button>
           </div>
         </div>
       </form>

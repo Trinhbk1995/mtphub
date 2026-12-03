@@ -6,10 +6,14 @@ const state = {
   settings: {},
   bankConfig: {},
   tools: [],
+  services: [],
   activeCategory: 'all',
   searchQuery: '',
+  activeServiceGroup: 'all',
+  serviceSearchQuery: '',
   checkoutTool: null,
-  checkoutPlanId: null
+  checkoutPlanId: null,
+  checkoutService: null
 };
 
 function formatVnd(amount) {
@@ -295,8 +299,11 @@ async function loadStoreData() {
       state.settings = data.settings || {};
       state.bankConfig = data.bankConfig || {};
       state.tools = data.tools || [];
+      state.services = data.services || [];
       applySettingsToDom();
       renderToolsGrid();
+      renderServiceTabs();
+      renderServicesCatalog();
       return;
     }
   } catch {
@@ -305,8 +312,11 @@ async function loadStoreData() {
       state.settings = window.MTPHUB_DEFAULT_DATA.settings || {};
       state.bankConfig = window.MTPHUB_DEFAULT_DATA.bankConfig || {};
       state.tools = window.MTPHUB_DEFAULT_DATA.tools || [];
+      state.services = window.MTPHUB_DEFAULT_DATA.services || [];
       applySettingsToDom();
       renderToolsGrid();
+      renderServiceTabs();
+      renderServicesCatalog();
     }
   }
 }
@@ -802,6 +812,7 @@ async function submitCheckoutOrder() {
     `- Mã máy: ${createdOrder.hardwareId}\n` +
     `- SĐT nhận Key: ${createdOrder.customerPhone}`;
 
+  state.lastServiceOrderMsg = orderSummaryMsg;
   try {
     await navigator.clipboard.writeText(orderSummaryMsg);
   } catch {}
@@ -931,6 +942,345 @@ async function runOrderLookup() {
 }
 
 // ============================================================================
+// KHO TÀI KHOẢN PREMIUM, VPN, PROXY & MAIL (#kho-dich-vu)
+// ============================================================================
+function getServiceBrandIcon(icon) {
+  switch (icon) {
+    case 'youtube':
+      return `<svg viewBox="0 0 36 36" width="28" height="28"><rect x="2" y="7" width="32" height="22" rx="6" fill="#ef4444"/><polygon points="15,13 24,18 15,23" fill="#fff"/></svg>`;
+    case 'capcut':
+      return `<svg viewBox="0 0 36 36" width="26" height="26"><rect x="3" y="3" width="30" height="30" rx="8" fill="#ffffff"/><path d="M9 12.5L26 23.5M9 23.5L26 12.5M9 12.5V23.5" stroke="#0f172a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="11" y="13" width="10" height="10" rx="2.5" fill="none" stroke="#0f172a" stroke-width="2.2"/></svg>`;
+    case 'canva':
+      return `<svg viewBox="0 0 36 36" width="28" height="28"><defs><linearGradient id="cvg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient></defs><circle cx="18" cy="18" r="16" fill="url(#cvg)"/><text x="18" y="23" text-anchor="middle" fill="#fff" font-size="14" font-weight="900" font-family="sans-serif">C</text></svg>`;
+    case 'netflix':
+      return `<svg viewBox="0 0 36 36" width="28" height="28"><rect x="2" y="2" width="32" height="32" rx="8" fill="#18181b"/><path d="M11 28V8h4.2l5.6 12.5V8H25v20h-4.1l-5.7-12.7V28H11z" fill="#e50914"/></svg>`;
+    case 'muse':
+      return `<svg viewBox="0 0 36 36" width="28" height="28"><rect x="2" y="2" width="32" height="32" rx="8" fill="#1d4ed8"/><path d="M8 24V12l5 8 5-8 5 8 5-8v12" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
+    case 'gmail':
+      return `<svg viewBox="0 0 36 36" width="28" height="28"><rect x="3" y="7" width="30" height="22" rx="5" fill="#fff"/><path d="M5 10l13 9 13-9" stroke="#ea4335" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11v16" stroke="#4285f4" stroke-width="3.2" stroke-linecap="round"/><path d="M30 11v16" stroke="#34a853" stroke-width="3.2" stroke-linecap="round"/></svg>`;
+    case 'vpn':
+      return `<svg viewBox="0 0 36 36" width="28" height="28"><path d="M18 3l12 5v9c0 8-5.1 13.8-12 16-6.9-2.2-12-8-12-16V8l12-5z" fill="#10b981" fill-opacity="0.22" stroke="#34d399" stroke-width="2.4"/><rect x="13" y="16" width="10" height="8" rx="2" fill="#34d399"/><path d="M15 16v-2.5a3 3 0 016 0V16" stroke="#34d399" stroke-width="2.2" fill="none"/></svg>`;
+    case 'proxy':
+      return `<svg viewBox="0 0 36 36" width="28" height="28"><circle cx="18" cy="18" r="13" fill="#0ea5e9" fill-opacity="0.16" stroke="#38bdf8" stroke-width="2.2"/><ellipse cx="18" cy="18" rx="6" ry="13" fill="none" stroke="#38bdf8" stroke-width="1.8"/><line x1="5" y1="18" x2="31" y2="18" stroke="#38bdf8" stroke-width="1.8"/><line x1="8" y1="12" x2="28" y2="12" stroke="#38bdf8" stroke-width="1.4"/><line x1="8" y1="24" x2="28" y2="24" stroke="#38bdf8" stroke-width="1.4"/></svg>`;
+    case 'outlook':
+      return `<svg viewBox="0 0 36 36" width="28" height="28"><rect x="3" y="6" width="30" height="24" rx="6" fill="#0284c7"/><path d="M4 9l14 10 14-10" stroke="#bae6fd" stroke-width="2.2" fill="none"/><circle cx="12" cy="21" r="5" fill="#fff"/><circle cx="12" cy="21" r="2.5" fill="#0284c7"/></svg>`;
+    default:
+      return `<svg viewBox="0 0 36 36" width="26" height="26"><circle cx="18" cy="18" r="14" fill="#6366f1"/></svg>`;
+  }
+}
+
+function getServiceTabEmoji(icon) {
+  const map = {
+    youtube: '▶️',
+    capcut: '✂️',
+    canva: '🎨',
+    netflix: '🎬',
+    muse: '✨',
+    gmail: '📧',
+    vpn: '🛡️',
+    proxy: '🌐',
+    outlook: '📬'
+  };
+  return map[icon] || '💎';
+}
+
+function renderServiceTabs() {
+  const tabsEl = document.getElementById('serviceCategoryTabs');
+  if (!tabsEl) return;
+  const groups = state.services || [];
+  const totalCount = groups.reduce((acc, g) => acc + ((g.items && g.items.length) || 0), 0);
+
+  const btns = [
+    `<button type="button" class="svc-tab-btn ${state.activeServiceGroup === 'all' ? 'active' : ''}" data-svc="all">✨ Tất cả (${totalCount})</button>`
+  ];
+  groups.forEach(g => {
+    const cnt = (g.items && g.items.length) || 0;
+    btns.push(
+      `<button type="button" class="svc-tab-btn ${state.activeServiceGroup === g.id ? 'active' : ''}" data-svc="${escapeHtml(g.id)}">${getServiceTabEmoji(g.icon)} ${escapeHtml(g.brand)} (${cnt})</button>`
+    );
+  });
+  tabsEl.innerHTML = btns.join('');
+}
+
+function buildServiceCardHtml(group, items, isWideGrid) {
+  const itemsClass = isWideGrid ? 'svc-items-grid-2' : 'svc-items-list';
+  const rowsHtml = items
+    .map((item, idx) => {
+      const numStr = String(idx + 1).padStart(2, '0');
+      const tagsHtml = (item.tags || [])
+        .map(t => `<span class="svc-mini-chip ${item.popular ? 'hot' : ''}">${escapeHtml(t)}</span>`)
+        .join('');
+      const unitLabel = group.bulk ? `/${escapeHtml(group.unit || 'gói')}` : '';
+      return `
+        <div class="svc-row ${item.popular ? 'popular' : ''}">
+          <div class="svc-row-info">
+            <div class="svc-row-top">
+              <span class="svc-row-num">${numStr}</span>
+              <div class="svc-row-name">${escapeHtml(item.name)}</div>
+            </div>
+            ${tagsHtml ? `<div class="svc-row-tags">${tagsHtml}</div>` : ''}
+          </div>
+          <div class="svc-row-right">
+            <div class="svc-price-wrap">
+              <div class="svc-price">${formatVnd(item.price)}</div>
+              ${unitLabel ? `<div class="svc-unit">${unitLabel}</div>` : ''}
+            </div>
+            <button type="button" class="svc-buy-btn" onclick="openServiceCheckoutModal('${escapeHtml(group.id)}', '${escapeHtml(item.id)}')">
+              ⚡ Mua Ngay
+            </button>
+          </div>
+        </div>`;
+    })
+    .join('');
+
+  return `
+    <article class="svc-brand-card" style="--svc-accent:${escapeHtml(group.accent || '#6366f1')};">
+      <div class="svc-card-head">
+        <div class="svc-logo-box">${getServiceBrandIcon(group.icon)}</div>
+        <div class="svc-card-meta">
+          <div class="svc-brand-kicker">${escapeHtml(group.brand)}</div>
+          <h3 class="svc-brand-title">${escapeHtml(group.title)}</h3>
+          <div class="svc-brand-sub">${escapeHtml(group.subtitle || '')}</div>
+        </div>
+        <span class="svc-count-pill">${items.length} gói</span>
+      </div>
+      <div class="${itemsClass}">${rowsHtml}</div>
+    </article>`;
+}
+
+function renderServicesCatalog() {
+  const wrap = document.getElementById('servicesContainer');
+  if (!wrap) return;
+  const groups = state.services || [];
+  const q = (state.serviceSearchQuery || '').trim().toLowerCase();
+
+  const filteredGroups = groups
+    .filter(g => state.activeServiceGroup === 'all' || g.id === state.activeServiceGroup)
+    .map(g => {
+      const matchedItems = (g.items || []).filter(item => {
+        if (!q) return true;
+        const hay = `${g.brand} ${g.title} ${item.name} ${(item.tags || []).join(' ')}`.toLowerCase();
+        return hay.includes(q);
+      });
+      return { group: g, items: matchedItems };
+    })
+    .filter(entry => entry.items.length > 0);
+
+  if (!filteredGroups.length) {
+    wrap.innerHTML = `
+      <div style="text-align:center; padding:42px 20px; background:var(--bg-card); border-radius:18px; border:1px solid var(--border-subtle);">
+        <h3 style="margin-bottom:6px;">Không tìm thấy gói dịch vụ phù hợp</h3>
+        <p style="color:var(--text-secondary); font-size:14px;">Bạn thử xóa từ khóa tìm kiếm hoặc chọn mục <strong>Tất cả</strong> nhé!</p>
+      </div>`;
+    return;
+  }
+
+  // Nếu khách đang lọc 1 nhóm cụ thể thì hiển thị rộng rãi 2 cột dễ xem
+  if (state.activeServiceGroup !== 'all') {
+    wrap.innerHTML = `<div class="svc-wide-stack">${filteredGroups
+      .map(e => buildServiceCardHtml(e.group, e.items, e.items.length > 2))
+      .join('')}</div>`;
+    return;
+  }
+
+  const compactEntries = filteredGroups.filter(e => e.group.layout === 'compact');
+  const wideEntries = filteredGroups.filter(e => e.group.layout !== 'compact');
+
+  let html = '';
+  if (compactEntries.length) {
+    html += `<div class="svc-compact-grid">${compactEntries
+      .map(e => buildServiceCardHtml(e.group, e.items, false))
+      .join('')}</div>`;
+  }
+  if (wideEntries.length) {
+    html += `<div class="svc-wide-stack">${wideEntries
+      .map(e => buildServiceCardHtml(e.group, e.items, true))
+      .join('')}</div>`;
+  }
+  wrap.innerHTML = html;
+}
+
+function openServiceCheckoutModal(groupId, itemId) {
+  const group = (state.services || []).find(g => g.id === groupId);
+  const item = group && (group.items || []).find(i => i.id === itemId);
+  if (!group || !item) return;
+
+  state.checkoutService = { group, item };
+
+  document.getElementById('svcCheckoutFormView').style.display = 'grid';
+  document.getElementById('svcCheckoutSuccessView').style.display = 'none';
+
+  document.getElementById('svcCkCode').textContent = (group.code || 'DV').slice(0, 6);
+  document.getElementById('svcCkBrand').textContent = group.brand;
+  document.getElementById('svcCkName').textContent = item.name;
+  document.getElementById('svcCkUnitPrice').textContent = `Đơn giá: ${formatVnd(item.price)} / ${group.unit || 'gói'}`;
+
+  const defaultQty = item.price < 1000 ? 10 : 1;
+  const qtyInput = document.getElementById('svcCkQty');
+  if (qtyInput) qtyInput.value = defaultQty;
+
+  const presetsEl = document.getElementById('svcQtyPresets');
+  if (presetsEl) {
+    const presetList = group.bulk
+      ? item.price < 1000
+        ? [10, 20, 50, 100, 500]
+        : [1, 5, 10, 20, 50]
+      : [1, 2, 3, 5];
+    presetsEl.innerHTML = presetList
+      .map(n => `<button type="button" class="qty-chip" onclick="setServiceQty(${n})">×${n}</button>`)
+      .join('');
+  }
+
+  refreshServiceQrPreview();
+  openModal('serviceCheckoutModal');
+}
+
+function stepServiceQty(delta) {
+  const input = document.getElementById('svcCkQty');
+  if (!input) return;
+  const cur = Math.max(1, Math.floor(Number(input.value) || 1));
+  input.value = Math.max(1, Math.min(100000, cur + delta));
+  refreshServiceQrPreview();
+}
+
+function setServiceQty(qty) {
+  const input = document.getElementById('svcCkQty');
+  if (!input) return;
+  input.value = Math.max(1, Math.min(100000, Math.floor(Number(qty) || 1)));
+  refreshServiceQrPreview();
+}
+
+function refreshServiceQrPreview() {
+  if (!state.checkoutService) return;
+  const { group, item } = state.checkoutService;
+  const qtyInput = document.getElementById('svcCkQty');
+  const qty = Math.max(1, Math.min(100000, Math.floor(Number(qtyInput?.value) || 1)));
+  const totalAmount = (Number(item.price) || 0) * qty;
+
+  const minHint = document.getElementById('svcMinQrHint');
+  if (minHint) {
+    minHint.style.display = totalAmount < 2000 ? 'block' : 'none';
+  }
+
+  const bank = state.bankConfig || {};
+  const bankId = (bank.bankId || 'MB').trim();
+  const bankName = bank.bankName || bankId;
+  const accNo = (bank.accountNo || '').trim();
+  const accName = (bank.accountName || 'MTP HUB').trim();
+  const prefix = (bank.memoPrefix || 'MTP').trim();
+
+  const rawPhone = (document.getElementById('svcCkPhone')?.value || '').replace(/[^0-9]/g, '');
+  const memo = `${prefix} ${group.code || 'DV'} ${qty} ${rawPhone || 'SDT'}`.trim();
+
+  document.getElementById('svcQrBankName').textContent = bankName;
+  document.getElementById('svcQrAccName').textContent = accName;
+  document.getElementById('svcQrAccNo').textContent = accNo || '92219951995';
+  document.getElementById('svcQrAmountText').textContent = totalAmount.toLocaleString('vi-VN') + ' VNĐ';
+  document.getElementById('svcQrMemoText').textContent = memo;
+
+  const qrBox = document.getElementById('svcQrImageContainer');
+  const captionEl = document.getElementById('svcQrCaptionText');
+  if (accNo) {
+    const qrUrl = `https://img.vietqr.io/image/${encodeURIComponent(bankId)}-${encodeURIComponent(accNo)}-compact2.png?amount=${totalAmount}&addInfo=${encodeURIComponent(memo)}&accountName=${encodeURIComponent(accName)}`;
+    qrBox.innerHTML = `<img src="${qrUrl}" alt="Mã chuyển khoản VietQR MB Bank - ${escapeHtml(accName)}" onerror="this.onerror=null;this.src='images/mb-qr-fallback.jpg';" />`;
+    captionEl.textContent = 'Quét bằng App Ngân Hàng hoặc MoMo bất kỳ';
+  }
+}
+
+async function submitServiceCheckoutOrder() {
+  if (!state.checkoutService) return;
+  const { group, item } = state.checkoutService;
+  const qty = Math.max(1, Math.min(100000, Math.floor(Number(document.getElementById('svcCkQty')?.value) || 1)));
+  const customerPhone = (document.getElementById('svcCkPhone')?.value || '').trim();
+  const note = (document.getElementById('svcCkNote')?.value || '').trim();
+
+  if (!customerPhone || customerPhone.length < 8) {
+    showToast('⚠️ Vui lòng nhập Số điện thoại Zalo / Telegram nhận hàng!');
+    document.getElementById('svcCkPhone')?.focus();
+    return;
+  }
+
+  const totalAmount = (Number(item.price) || 0) * qty;
+  const btn = document.getElementById('submitServiceOrderBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Đang tạo đơn dịch vụ...';
+
+  let createdOrder = null;
+  try {
+    const res = await fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        orderType: 'service',
+        serviceGroupId: group.id,
+        serviceItemId: item.id,
+        quantity: qty,
+        customerPhone,
+        note
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || 'Không thể lưu đơn');
+    createdOrder = data.order;
+  } catch {
+    createdOrder = {
+      id: 'MTP-' + Math.floor(100000 + Math.random() * 900000),
+      toolName: `[${group.brand}] ${item.name}`,
+      planName: `SL: ${qty} ${group.unit || 'gói'} × ${formatVnd(item.price)}`,
+      amount: totalAmount,
+      hardwareId: 'DICH_VU_SO',
+      customerPhone,
+      status: 'pending'
+    };
+    const localOrders = JSON.parse(localStorage.getItem('mtphub_local_orders') || '[]');
+    localOrders.unshift(createdOrder);
+    localStorage.setItem('mtphub_local_orders', JSON.stringify(localOrders));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '✅ Xác Nhận Đã Chuyển & Nhận Hàng Ngay';
+  }
+
+  const phoneShop = String(state.settings.zalo || state.settings.phone || '0397022195').replace(/[^0-9]/g, '');
+  const teleHref = state.settings.telegramLink || `https://t.me/+84${phoneShop.replace(/^0/, '')}`;
+  const orderSummaryMsg =
+    `Chào MTP Hub, mình vừa đặt mua dịch vụ!\n` +
+    `- Mã đơn: ${createdOrder.id}\n` +
+    `- Dịch vụ: [${group.brand}] ${item.name}\n` +
+    `- Số lượng: ${qty} ${group.unit || 'gói'} (Tổng: ${formatVnd(totalAmount)})\n` +
+    `- SĐT nhận hàng: ${customerPhone}` +
+    (note ? `\n- Ghi chú: ${note}` : '');
+
+  state.lastServiceOrderMsg = orderSummaryMsg;
+  try {
+    await navigator.clipboard.writeText(orderSummaryMsg);
+  } catch {}
+
+  document.getElementById('svcCheckoutFormView').style.display = 'none';
+  const successEl = document.getElementById('svcCheckoutSuccessView');
+  successEl.style.display = 'block';
+  successEl.innerHTML = `
+    <div style="width:60px; height:60px; border-radius:50%; background:rgba(16,185,129,0.18); border:2px solid var(--accent-emerald); color:#34d399; font-size:28px; display:flex; align-items:center; justify-content:center; margin:0 auto 14px;">✓</div>
+    <h3 style="font-size:22px; font-weight:800; margin-bottom:6px;">Đã Ghi Nhận Đơn Hàng <span class="mono" style="color:#34d399;">${escapeHtml(createdOrder.id)}</span></h3>
+    <p style="color:var(--text-secondary); font-size:14px; max-width:540px; margin:0 auto 18px;">
+      Chi tiết đơn dịch vụ đã được <strong>tự động copy vào bộ nhớ tạm</strong>. Bạn bấm Zalo hoặc Telegram bên dưới rồi <strong>Dán (Ctrl+V)</strong> gửi shop để nhận tài khoản / proxy ngay lập tức nhé!
+    </p>
+    <div style="background:rgba(7,9,19,0.75); border:1px solid var(--border-subtle); border-radius:12px; padding:14px; max-width:520px; margin:0 auto 20px; text-align:left; font-size:13px;" class="mono">
+      <div>Mã đơn: <strong style="color:#38bdf8;">${escapeHtml(createdOrder.id)}</strong></div>
+      <div>Dịch vụ: <strong>${escapeHtml(item.name)}</strong></div>
+      <div>Số lượng: <strong style="color:#c084fc;">${qty} ${escapeHtml(group.unit || 'gói')}</strong> • Tổng tiền: <strong style="color:#34d399;">${formatVnd(totalAmount)}</strong></div>
+      <div>SĐT Zalo/Tele: <strong>${escapeHtml(customerPhone)}</strong></div>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+      <a href="https://zalo.me/${phoneShop}" target="_blank" rel="noopener" class="btn btn-zalo btn-lg">💬 Gửi Đơn Qua Zalo (${formatPhoneDots(phoneShop)})</a>
+      <a href="${escapeHtml(teleHref)}" target="_blank" rel="noopener" class="btn btn-tele btn-lg">✈️ Gửi Đơn Qua Telegram</a>
+    </div>
+    <div style="margin-top:14px;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="copyRawText(state.lastServiceOrderMsg, 'Đã copy tin nhắn đơn hàng')">📋 Copy Lại Nội Dung Gửi Shop</button>
+    </div>
+  `;
+}
+
+// ============================================================================
 // TIỆN ÍCH ĐÓNG / MỞ MODAL & SỰ KIỆN LỌC
 // ============================================================================
 function openModal(id) {
@@ -950,7 +1300,7 @@ function closeBackdrop(e, id) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Sự kiện chọn danh mục
+  // Sự kiện chọn danh mục Tool
   const catTabs = document.getElementById('categoryTabs');
   if (catTabs) {
     catTabs.addEventListener('click', e => {
@@ -963,7 +1313,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Sự kiện tìm kiếm nhanh
+  // Sự kiện tìm kiếm nhanh Tool
   const searchInput = document.getElementById('searchInput');
   if (searchInput) {
     searchInput.addEventListener('input', e => {
@@ -972,10 +1322,31 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Sự kiện lọc danh mục Dịch Vụ & Tài Khoản
+  const svcTabs = document.getElementById('serviceCategoryTabs');
+  if (svcTabs) {
+    svcTabs.addEventListener('click', e => {
+      const btn = e.target.closest('.svc-tab-btn');
+      if (!btn) return;
+      state.activeServiceGroup = btn.dataset.svc || 'all';
+      renderServiceTabs();
+      renderServicesCatalog();
+    });
+  }
+
+  // Sự kiện tìm kiếm nhanh Dịch Vụ & Tài Khoản
+  const svcSearch = document.getElementById('serviceSearchInput');
+  if (svcSearch) {
+    svcSearch.addEventListener('input', e => {
+      state.serviceSearchQuery = e.target.value || '';
+      renderServicesCatalog();
+    });
+  }
+
   // Đóng modal bằng phím ESC
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-      ['detailModal', 'checkoutModal', 'lookupModal'].forEach(closeModal);
+      ['detailModal', 'checkoutModal', 'lookupModal', 'downloadChoiceModal', 'serviceCheckoutModal'].forEach(closeModal);
     }
   });
 

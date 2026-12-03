@@ -10,6 +10,7 @@ const adminState = {
   settings: {},
   bankConfig: {},
   tools: [],
+  services: [],
   orders: []
 };
 
@@ -107,6 +108,7 @@ async function refreshDashboard() {
     adminState.settings = data.settings || {};
     adminState.bankConfig = data.bankConfig || {};
     adminState.tools = data.tools || [];
+    adminState.services = data.services || [];
     adminState.orders = data.orders || [];
 
     document.getElementById('adminLoginScreen').style.display = 'none';
@@ -115,6 +117,7 @@ async function refreshDashboard() {
     renderKpis();
     renderAdminOrders();
     renderAdminTools();
+    renderAdminServices();
     populateBankForm();
     populateSettingsForm();
   } catch (err) {
@@ -141,6 +144,7 @@ function switchAdminTab(tabName) {
   const titles = {
     orders: 'Bảng Điều Khiển & Quản Lý Đơn Hàng',
     tools: 'Quản Lý Danh Sách Tool & Bảng Giá',
+    services: 'Quản Lý Kho Tài Khoản, VPN, Proxy & Mail',
     vietqr: 'Cấu Hình Ngân Hàng VietQR Tự Động',
     settings: 'Cài Đặt Thương Hiệu, Zalo/Telegram & Bảo Mật'
   };
@@ -536,12 +540,109 @@ async function saveGeneralSettings(e) {
   }
 }
 
+// ============================================================================
+// QUẢN LÝ KHO TÀI KHOẢN & DỊCH VỤ SỐ
+// ============================================================================
+function renderAdminServices() {
+  const filterEl = document.getElementById('adminSvcGroupFilter');
+  const tbody = document.getElementById('adminServicesBody');
+  if (!tbody) return;
+
+  const groups = adminState.services || [];
+  if (filterEl) {
+    const prevVal = filterEl.value || 'all';
+    filterEl.innerHTML =
+      `<option value="all">Tất cả nhóm (${groups.reduce((s, g) => s + (g.items || []).length, 0)} gói)</option>` +
+      groups.map(g => `<option value="${esc(g.id)}">${esc(g.brand)} (${(g.items || []).length})</option>`).join('');
+    filterEl.value = groups.some(g => g.id === prevVal) ? prevVal : 'all';
+  }
+
+  const activeGroupId = filterEl ? filterEl.value : 'all';
+  const rows = [];
+  groups.forEach(g => {
+    if (activeGroupId !== 'all' && g.id !== activeGroupId) return;
+    (g.items || []).forEach(item => {
+      rows.push(`
+        <tr>
+          <td><span class="status-badge status-paid">${esc(g.brand)}</span></td>
+          <td>
+            <strong style="font-size:14px;">${esc(item.name)}</strong>
+            ${item.tags && item.tags.length ? `<div style="font-size:11.5px; color:var(--text-secondary); margin-top:3px;">${esc(item.tags.join(' • '))}</div>` : ''}
+          </td>
+          <td class="mono" style="font-weight:800; color:#34d399; white-space:nowrap;">${fmtVnd(item.price)}</td>
+          <td>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="openServiceItemEditor('${esc(g.id)}', '${esc(item.id)}')">✏️ Sửa</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteServiceItem('${esc(g.id)}', '${esc(item.id)}')">🗑️</button>
+            </div>
+          </td>
+        </tr>`);
+    });
+  });
+
+  tbody.innerHTML = rows.length
+    ? rows.join('')
+    : `<tr><td colspan="4" style="text-align:center; padding:24px;">Chưa có gói dịch vụ nào trong nhóm này.</td></tr>`;
+}
+
+function openServiceItemEditor(groupId, itemId) {
+  const groups = adminState.services || [];
+  const selectEl = document.getElementById('editSvcGroupId');
+  if (selectEl) {
+    selectEl.innerHTML = groups.map(g => `<option value="${esc(g.id)}">${esc(g.brand)} — ${esc(g.title)}</option>`).join('');
+  }
+  const group = groups.find(g => g.id === groupId) || groups[0];
+  const item = group && itemId ? (group.items || []).find(i => i.id === itemId) : null;
+
+  document.getElementById('svcModalTitle').textContent = item ? `✏️ Sửa Gói (${group.brand})` : '➕ Thêm Gói Dịch Vụ Mới';
+  document.getElementById('editSvcItemId').value = item ? item.id : '';
+  if (selectEl && group) selectEl.value = group.id;
+  document.getElementById('editSvcName').value = item ? item.name : '';
+  document.getElementById('editSvcPrice').value = item ? item.price : '';
+  document.getElementById('editSvcTags').value = item && Array.isArray(item.tags) ? item.tags.join(', ') : '';
+  document.getElementById('editSvcPopular').checked = Boolean(item && item.popular);
+
+  openAdminModal('serviceItemModal');
+}
+
+async function saveServiceItemFromModal(e) {
+  e.preventDefault();
+  const payload = {
+    groupId: document.getElementById('editSvcGroupId').value,
+    itemId: document.getElementById('editSvcItemId').value.trim(),
+    name: document.getElementById('editSvcName').value.trim(),
+    price: Number(document.getElementById('editSvcPrice').value) || 0,
+    tags: document.getElementById('editSvcTags').value,
+    popular: document.getElementById('editSvcPopular').checked
+  };
+  try {
+    await apiAdmin('/api/admin/services/item', 'POST', payload);
+    closeAdminModal('serviceItemModal');
+    toast('✅ Đã lưu gói dịch vụ! Nhớ bấm "🚀 Cập Nhật Lên mtphub.com" để đẩy lên mạng.');
+    await refreshDashboard();
+  } catch (err) {
+    toast('❌ ' + err.message);
+  }
+}
+
+async function deleteServiceItem(groupId, itemId) {
+  if (!confirm('Bạn chắc chắn muốn xóa gói dịch vụ này?')) return;
+  try {
+    await apiAdmin('/api/admin/services/item', 'DELETE', { groupId, itemId });
+    toast('🗑️ Đã xóa gói dịch vụ.');
+    await refreshDashboard();
+  } catch (err) {
+    toast('❌ ' + err.message);
+  }
+}
+
 function exportBackupJson() {
   const payload = {
     exportedAt: new Date().toISOString(),
     settings: adminState.settings,
     bankConfig: adminState.bankConfig,
     tools: adminState.tools,
+    services: adminState.services,
     orders: adminState.orders
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });

@@ -28,6 +28,7 @@
 
       <nav class="nav-links">
         <a href="#kho-tool" class="nav-link active">Kho Tool AI</a>
+        <a href="#kho-dich-vu" class="nav-link">💎 Tài Khoản & Proxy</a>
         <button type="button" class="nav-link" onclick="openLookupModal()">🔑 Tra Cứu Key</button>
         <a href="#huong-dan" class="nav-link">Hướng Dẫn Mua</a>
       </nav>
@@ -53,6 +54,7 @@
       </p>
       <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:12px;">
         <a href="#kho-tool" class="btn btn-primary btn-lg">🚀 Khám Phá Kho Tool Ngay</a>
+        <a href="#kho-dich-vu" class="btn btn-emerald btn-lg">💎 Kho Tài Khoản, VPN & Proxy</a>
         <button type="button" class="btn btn-outline btn-lg" onclick="openLookupModal()">🔍 Tra Cứu Key Đã Mua</button>
       </div>
 
@@ -84,6 +86,33 @@
     <div id="toolGrid" class="tool-grid">
       <!-- Render tự động bằng storefront.js -->
     </div>
+
+    <!-- ====================================================================
+         KHO TÀI KHOẢN PREMIUM, PROXY, VPN & MAIL (#kho-dich-vu)
+         ==================================================================== -->
+    <section id="kho-dich-vu" class="services-section">
+      <div class="services-head">
+        <div class="services-badge">💎 DỊCH VỤ SỐ • TÀI KHOẢN PREMIUM • VPN • PROXY • MAIL</div>
+        <h2>Kho Tài Khoản & Dịch Vụ Hỗ Trợ Làm Kênh</h2>
+        <p>
+          Cung cấp sỉ &amp; lẻ YouTube Premium, CapCut Pro, Canva Edu, Netflix, Muse AI, VPN Quốc tế, Proxy IPv6 Việt Nam &amp; Hotmail/Outlook OAuth2 — Bảo hành rõ ràng, thanh toán VietQR giao ngay qua Zalo / Telegram.
+        </p>
+      </div>
+
+      <div class="svc-filter-bar">
+        <div class="svc-tabs" id="serviceCategoryTabs">
+          <!-- Render tự động bằng storefront.js -->
+        </div>
+        <div class="search-box" style="min-width:240px;">
+          <span class="search-icon">🔎</span>
+          <input type="text" id="serviceSearchInput" placeholder="Tìm CapCut, NordVPN, Proxy, Hotmail..." />
+        </div>
+      </div>
+
+      <div id="servicesContainer">
+        <!-- Render tự động bằng storefront.js -->
+      </div>
+    </section>
 
     <!-- Quy trình 3 bước -->
     <section id="huong-dan" class="steps-section">
@@ -297,6 +326,131 @@
       <button class="modal-close" onclick="closeModal('downloadChoiceModal')">✕</button>
       <div class="modal-title">📥 Chọn Phiên Bản Phù Hợp Với Máy Tính Của Bạn</div>
       <div id="downloadChoiceContent"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 5: ĐẶT MUA TÀI KHOẢN & DỊCH VỤ SỐ (VIETQR TỰ TÍNH THEO SỐ LƯỢNG)
+       ====================================================================== -->
+  <div id="serviceCheckoutModal" class="modal-backdrop" onclick="closeBackdrop(event, 'serviceCheckoutModal')">
+    <div class="modal-panel">
+      <button class="modal-close" onclick="closeModal('serviceCheckoutModal')">✕</button>
+      <div class="modal-title">💎 Đặt Mua Dịch Vụ &amp; Thanh Toán VietQR</div>
+
+      <div id="svcCheckoutFormView" class="checkout-grid">
+        <!-- Cột trái: Thông tin gói, Số lượng & Liên hệ -->
+        <div>
+          <div class="selected-tool-box">
+            <div class="selected-tool-icon" id="svcCkCode">DV</div>
+            <div style="min-width:0;">
+              <div style="font-size:11.5px; font-weight:800; color:#38bdf8; letter-spacing:0.5px;" id="svcCkBrand">DỊCH VỤ</div>
+              <div style="font-weight:800; font-size:15px; line-height:1.35;" id="svcCkName">Tên gói dịch vụ</div>
+              <div style="font-size:12.5px; color:#34d399; font-weight:700; margin-top:3px;" id="svcCkUnitPrice">Đơn giá: 0đ</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="svcCkQty">Số lượng cần mua</label>
+            <div class="qty-row">
+              <button type="button" class="qty-btn" onclick="stepServiceQty(-1)">−</button>
+              <input
+                type="number"
+                id="svcCkQty"
+                class="input-control mono"
+                value="1"
+                min="1"
+                max="100000"
+                style="text-align:center; font-weight:800; font-size:16px;"
+                oninput="refreshServiceQrPreview()"
+              />
+              <button type="button" class="qty-btn" onclick="stepServiceQty(1)">+</button>
+            </div>
+            <div id="svcQtyPresets" class="qty-presets"></div>
+            <div id="svcMinQrHint" style="display:none; margin-top:8px; font-size:12px; color:#fbbf24; line-height:1.45;">
+              💡 Mẹo: Ngân hàng thường yêu cầu chuyển khoản tối thiểu 2.000đ – 10.000đ mỗi giao dịch QR, bạn có thể bấm chọn nhanh số lượng <strong>×10 / ×50 / ×100</strong> nhé!
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="svcCkPhone">Số điện thoại Zalo / Telegram nhận hàng *</label>
+            <input
+              type="tel"
+              id="svcCkPhone"
+              class="input-control"
+              placeholder="Nhập SĐT Zalo hoặc Telegram của bạn (VD: 0912345678)"
+              oninput="refreshServiceQrPreview()"
+            />
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="field-label" for="svcCkNote">Ghi chú / Email nhận nâng cấp (Tùy chọn)</label>
+            <input
+              type="text"
+              id="svcCkNote"
+              class="input-control"
+              placeholder="VD: Email cần nâng Canva / YouTube, hoặc yêu cầu riêng..."
+            />
+          </div>
+        </div>
+
+        <!-- Cột phải: Thẻ VietQR MB Bank tự tính Tổng Tiền -->
+        <div>
+          <div class="vietqr-card">
+            <div class="vietqr-brand-row">
+              <span class="vietqr-red">VietQR</span>
+              <span style="color:#cbd5e1;">|</span>
+              <span class="napas-blue">napas 247</span>
+            </div>
+
+            <div class="qr-frame" id="svcQrImageContainer"></div>
+            <div class="qr-scan-caption" id="svcQrCaptionText">Quét bằng App Ngân Hàng bất kỳ</div>
+
+            <div class="bank-info-table">
+              <div class="bank-row">
+                <span>Ngân hàng:</span>
+                <strong id="svcQrBankName">MB Bank</strong>
+              </div>
+              <div class="bank-row">
+                <span>Chủ tài khoản:</span>
+                <strong id="svcQrAccName">NONG VAN TRINH</strong>
+              </div>
+              <div class="bank-row">
+                <span>Số tài khoản:</span>
+                <strong>
+                  <span id="svcQrAccNo" class="mono">92219951995</span>
+                  <button type="button" class="copy-mini-btn" onclick="copyTextById('svcQrAccNo')">Copy</button>
+                </strong>
+              </div>
+              <div class="bank-row">
+                <span>Tổng tiền:</span>
+                <strong style="color:#059669; font-size:15.5px;" id="svcQrAmountText">0 VNĐ</strong>
+              </div>
+              <div class="bank-row">
+                <span>Nội dung CK:</span>
+                <strong>
+                  <span id="svcQrMemoText" class="mono" style="color:#dc2626;">MTP DV</span>
+                  <button type="button" class="copy-mini-btn" onclick="copyTextById('svcQrMemoText')">Copy</button>
+                </strong>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="submitServiceOrderBtn"
+            class="btn btn-emerald btn-lg"
+            style="width:100%; margin-top:14px;"
+            onclick="submitServiceCheckoutOrder()"
+          >
+            ✅ Xác Nhận Đã Chuyển &amp; Nhận Hàng Ngay
+          </button>
+          <p style="text-align:center; font-size:12px; color:var(--text-muted); margin-top:8px;">
+            Hệ thống tự copy sẵn thông tin đơn — gửi qua Zalo / Telegram shop giao hàng ngay lập tức!
+          </p>
+        </div>
+      </div>
+
+      <div id="svcCheckoutSuccessView" style="display:none; text-align:center; padding:14px 8px;"></div>
     </div>
   </div>
 
