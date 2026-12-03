@@ -116,6 +116,14 @@ window.MTPHUB_DEFAULT_DATA = {
           "price": 99000,
           "originalPrice": 499000,
           "popular": false
+        },
+        {
+          "id": "lifetime",
+          "name": "Vĩnh Viễn VIP",
+          "duration": "Trọn đời + Update Free",
+          "price": 1,
+          "originalPrice": 899000,
+          "popular": true
         }
       ]
     },
