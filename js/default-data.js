@@ -349,6 +349,16 @@ window.MTPHUB_DEFAULT_DATA = {
             "1–30B Token"
           ],
           "popular": true
+        },
+        {
+          "id": "muse-30b",
+          "name": "MUSE AI 30B TOKEN [BH 2H]",
+          "price": 50000,
+          "tags": [
+            "30B Token",
+            "BH 2H"
+          ],
+          "popular": true
         }
       ]
     },
