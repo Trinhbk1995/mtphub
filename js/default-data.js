@@ -61,7 +61,7 @@ window.MTPHUB_DEFAULT_DATA = {
           "id": "6m",
           "name": "Gói 6 Tháng",
           "duration": "180 ngày",
-          "price": 59000,
+          "price": 29000,
           "originalPrice": 599000,
           "popular": false
         },
@@ -69,7 +69,7 @@ window.MTPHUB_DEFAULT_DATA = {
           "id": "lifetime",
           "name": "Vĩnh Viễn VIP",
           "duration": "Trọn đời + Update Free",
-          "price": 99000,
+          "price": 59000,
           "originalPrice": 899000,
           "popular": true
         }
@@ -157,7 +157,7 @@ window.MTPHUB_DEFAULT_DATA = {
           "id": "1m",
           "name": "Gói 1 Tháng",
           "duration": "30 ngày",
-          "price": 199000,
+          "price": 99000,
           "originalPrice": 399000,
           "popular": false
         },
@@ -165,7 +165,7 @@ window.MTPHUB_DEFAULT_DATA = {
           "id": "6m",
           "name": "Gói 6 Tháng",
           "duration": "180 ngày",
-          "price": 349000,
+          "price": 149000,
           "originalPrice": 699000,
           "popular": false
         },
@@ -173,7 +173,7 @@ window.MTPHUB_DEFAULT_DATA = {
           "id": "lifetime",
           "name": "Vĩnh Viễn VIP",
           "duration": "Trọn đời + Update Free",
-          "price": 499000,
+          "price": 299000,
           "originalPrice": 999000,
           "popular": true
         }
