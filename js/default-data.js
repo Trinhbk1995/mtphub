@@ -1,3 +1,5 @@
+// Tệp dữ liệu công khai tự động đồng bộ từ Trang Quản Trị Admin MTP Hub
+// Dùng cho cả chế độ Hosting tĩnh 0đ (Cloudflare Pages / Vercel / GitHub Pages)
 window.MTPHUB_DEFAULT_DATA = {
   "settings": {
     "brandName": "MTP HUB",
@@ -322,21 +324,23 @@ window.MTPHUB_DEFAULT_DATA = {
         {
           "id": "muse-2b",
           "name": "MUSE AI 2B TOKEN [BH 2H]",
-          "price": 5400,
+          "price": 15000,
           "tags": [
             "2B Token",
             "BH 2H"
-          ]
+          ],
+          "popular": false
         },
         {
           "id": "muse-1b-gmail",
           "name": "Muse AI 1B Token — Gmail [BH 12H]",
-          "price": 4000,
+          "price": 10000,
           "tags": [
             "1B Token",
             "Gmail",
             "BH 12H"
-          ]
+          ],
+          "popular": false
         },
         {
           "id": "muse-buff",
