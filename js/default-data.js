@@ -1,5 +1,3 @@
-// Tệp dữ liệu công khai tự động đồng bộ từ Trang Quản Trị Admin MTP Hub
-// Dùng cho cả chế độ Hosting tĩnh 0đ (Cloudflare Pages / Vercel / GitHub Pages)
 window.MTPHUB_DEFAULT_DATA = {
   "settings": {
     "brandName": "MTP HUB",
@@ -7,10 +5,10 @@ window.MTPHUB_DEFAULT_DATA = {
     "heroBadge": "HỆ SINH THÁI TOOL TỰ ĐỘNG HÓA YOUTUBE CHUYÊN NGHIỆP",
     "heroTitle": "Xây Dựng, Thuyết Minh & Sản Xuất Video Triệu View Tự Động",
     "heroSubtitle": "Trọn bộ phần mềm Windows tự động hóa YouTube bản quyền vĩnh viễn: Nuôi dàn kênh YouTube 24/7, Nhân bản giọng đọc AI 100% Offline không tốn phí API, và Tạo video chạy dữ liệu biến thiên các năm 60FPS.",
-    "phone": "0397022195",
-    "zalo": "0397022195",
-    "telegram": "0397022195",
-    "telegramLink": "https://t.me/+84397022195",
+    "phone": "0964048884",
+    "zalo": "0964048884",
+    "telegram": "0964048884",
+    "telegramLink": "https://t.me/+84964048884",
     "supportHours": "08:00 - 23:30 (Hỗ trợ cài đặt UltraViewer & cấp Key nhanh)",
     "announcement": "🔥 Ưu đãi mở bán trên mtphub.com: Tặng kèm tài liệu xây kênh & hỗ trợ UltraViewer 1-1 miễn phí!"
   },

@@ -471,7 +471,7 @@ function updateAdminQrPreview() {
     box.innerHTML = `<div style="padding:18px; text-align:center; font-size:12.5px; color:#64748b;">Nhập <strong>Số tài khoản</strong> bên trái để xem trực tiếp mã VietQR thật tại đây</div>`;
     return;
   }
-  const url = `https://img.vietqr.io/image/${encodeURIComponent(bankId)}-${encodeURIComponent(accNo)}-compact2.png?amount=499000&addInfo=${encodeURIComponent(prefix + ' IZPRO 0397022195')}&accountName=${encodeURIComponent(accName)}`;
+  const url = `https://img.vietqr.io/image/${encodeURIComponent(bankId)}-${encodeURIComponent(accNo)}-compact2.png?amount=499000&addInfo=${encodeURIComponent(prefix + ' IZPRO 0964048884')}&accountName=${encodeURIComponent(accName)}`;
   box.innerHTML = `<img src="${url}" alt="Xem trước mã VietQR" />`;
 }
 
@@ -499,8 +499,8 @@ function populateSettingsForm() {
   const s = adminState.settings || {};
   document.getElementById('setBrandName').value = s.brandName || 'MTP HUB';
   document.getElementById('setDomain').value = s.domain || 'mtphub.com';
-  document.getElementById('setZalo').value = s.zalo || '0397022195';
-  document.getElementById('setTeleLink').value = s.telegramLink || 'https://t.me/+84397022195';
+  document.getElementById('setZalo').value = s.zalo || '0964048884';
+  document.getElementById('setTeleLink').value = s.telegramLink || 'https://t.me/+84964048884';
   document.getElementById('setHeroTitle').value = s.heroTitle || '';
   document.getElementById('setHeroSubtitle').value = s.heroSubtitle || '';
   document.getElementById('setAnnouncement').value = s.announcement || '';

@@ -1138,9 +1138,14 @@ button, input, select, textarea {
    KHO TÀI KHOẢN PREMIUM, PROXY, VPN & MAIL (#kho-dich-vu)
    ============================================================================ */
 .services-section {
-  margin: 54px 0 42px;
-  padding-top: 28px;
-  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  margin: 12px 0 46px;
+  padding-top: 8px;
+}
+
+.tools-section {
+  margin: 56px 0 42px;
+  padding-top: 34px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
 }
 
 .services-head {

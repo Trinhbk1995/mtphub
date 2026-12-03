@@ -323,7 +323,7 @@ async function loadStoreData() {
 
 function applySettingsToDom() {
   const s = state.settings || {};
-  const phoneRaw = String(s.zalo || s.phone || '0397022195').replace(/[^0-9]/g, '');
+  const phoneRaw = String(s.zalo || s.phone || '0964048884').replace(/[^0-9]/g, '');
   const phoneDisplay = formatPhoneDots(phoneRaw);
   const zaloHref = `https://zalo.me/${phoneRaw}`;
   const teleHref = s.telegramLink || `https://t.me/+84${phoneRaw.replace(/^0/, '')}`;
@@ -605,7 +605,7 @@ function openDetailModal(toolId) {
 
   const downloadBtnHtml = hasAnyDownload
     ? `<button type="button" class="btn btn-outline btn-lg" onclick="closeModal('detailModal'); handleToolDownload('${escapeHtml(tool.id)}')">📥 Tải Bản Cài Đặt (.RAR)</button>`
-    : `<a href="https://zalo.me/${String(state.settings.zalo || '0397022195').replace(/[^0-9]/g, '')}" target="_blank" rel="noopener" class="btn btn-zalo btn-lg">💬 Nhắn Zalo Nhận Link Tải</a>`;
+    : `<a href="https://zalo.me/${String(state.settings.zalo || '0964048884').replace(/[^0-9]/g, '')}" target="_blank" rel="noopener" class="btn btn-zalo btn-lg">💬 Nhắn Zalo Nhận Link Tải</a>`;
 
   document.getElementById('detailModalContent').innerHTML = `
     <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
@@ -802,7 +802,7 @@ async function submitCheckoutOrder() {
     btn.textContent = '✅ Xác Nhận Đã Chuyển & Kích Hoạt Key';
   }
 
-  const phoneShop = String(state.settings.zalo || state.settings.phone || '0397022195').replace(/[^0-9]/g, '');
+  const phoneShop = String(state.settings.zalo || state.settings.phone || '0964048884').replace(/[^0-9]/g, '');
   const teleHref = state.settings.telegramLink || `https://t.me/+84${phoneShop.replace(/^0/, '')}`;
   const orderSummaryMsg =
     `Chào MTP Hub, mình vừa đặt mua Key!\n` +
@@ -899,7 +899,7 @@ async function runOrderLookup() {
   if (!orders.length) {
     out.innerHTML = `
       <div style="padding:18px; border-radius:12px; background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); font-size:13.5px;">
-        Không tìm thấy đơn hàng khớp với <strong>${escapeHtml(q)}</strong>. Nếu bạn vừa chuyển khoản, hãy nhắn Zalo <strong>0397.022.195</strong> để được kích hoạt ngay nhé!
+        Không tìm thấy đơn hàng khớp với <strong>${escapeHtml(q)}</strong>. Nếu bạn vừa chuyển khoản, hãy nhắn Zalo <strong>0964.048.884</strong> để được kích hoạt ngay nhé!
       </div>`;
     return;
   }
@@ -1240,7 +1240,7 @@ async function submitServiceCheckoutOrder() {
     btn.textContent = '✅ Xác Nhận Đã Chuyển & Nhận Hàng Ngay';
   }
 
-  const phoneShop = String(state.settings.zalo || state.settings.phone || '0397022195').replace(/[^0-9]/g, '');
+  const phoneShop = String(state.settings.zalo || state.settings.phone || '0964048884').replace(/[^0-9]/g, '');
   const teleHref = state.settings.telegramLink || `https://t.me/+84${phoneShop.replace(/^0/, '')}`;
   const orderSummaryMsg =
     `Chào MTP Hub, mình vừa đặt mua dịch vụ!\n` +

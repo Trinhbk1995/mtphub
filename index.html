@@ -27,17 +27,17 @@
       </a>
 
       <nav class="nav-links">
-        <a href="#kho-tool" class="nav-link active">Kho Tool AI</a>
-        <a href="#kho-dich-vu" class="nav-link">💎 Tài Khoản & Proxy</a>
+        <a href="#kho-dich-vu" class="nav-link active">💎 Tài Khoản & Proxy</a>
+        <a href="#kho-tool" class="nav-link">Kho Tool AI</a>
         <button type="button" class="nav-link" onclick="openLookupModal()">🔑 Tra Cứu Key</button>
         <a href="#huong-dan" class="nav-link">Hướng Dẫn Mua</a>
       </nav>
 
       <div class="nav-actions">
-        <a id="navZaloBtn" href="https://zalo.me/0397022195" target="_blank" rel="noopener" class="btn btn-zalo btn-sm">
-          💬 Zalo: 0397.022.195
+        <a id="navZaloBtn" href="https://zalo.me/0964048884" target="_blank" rel="noopener" class="btn btn-zalo btn-sm">
+          💬 Zalo: 0964.048.884
         </a>
-        <a id="navTeleBtn" href="https://t.me/+84397022195" target="_blank" rel="noopener" class="btn btn-tele btn-sm">
+        <a id="navTeleBtn" href="https://t.me/+84964048884" target="_blank" rel="noopener" class="btn btn-tele btn-sm">
           ✈️ Telegram
         </a>
       </div>
@@ -53,8 +53,8 @@
         Bộ phần mềm Desktop AI tốc độ cao dành cho nhà sáng tạo nội dung YouTube & TikTok. Bản Portable giải nén chạy ngay, khóa bản quyền theo máy an toàn, hỗ trợ kỹ thuật 1-1.
       </p>
       <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:12px;">
-        <a href="#kho-tool" class="btn btn-primary btn-lg">🚀 Khám Phá Kho Tool Ngay</a>
         <a href="#kho-dich-vu" class="btn btn-emerald btn-lg">💎 Kho Tài Khoản, VPN & Proxy</a>
+        <a href="#kho-tool" class="btn btn-primary btn-lg">🚀 Khám Phá Kho Tool AI</a>
         <button type="button" class="btn btn-outline btn-lg" onclick="openLookupModal()">🔍 Tra Cứu Key Đã Mua</button>
       </div>
 
@@ -67,33 +67,15 @@
     </div>
   </section>
 
-  <!-- Danh sách Tool & Bộ lọc -->
-  <main id="kho-tool" class="container">
-    <div class="filter-bar">
-      <div class="category-tabs" id="categoryTabs">
-        <button class="cat-btn active" data-cat="all">Tất cả Tool (3)</button>
-        <button class="cat-btn" data-cat="channel-farming">Nuôi Kênh YouTube</button>
-        <button class="cat-btn" data-cat="ai-voice">Tạo Giọng Nói AI</button>
-        <button class="cat-btn" data-cat="data-video">Chạy Dữ Liệu Các Năm</button>
-      </div>
-
-      <div class="search-box">
-        <span class="search-icon">🔎</span>
-        <input type="text" id="searchInput" placeholder="Tìm tên phần mềm, tính năng..." />
-      </div>
-    </div>
-
-    <div id="toolGrid" class="tool-grid">
-      <!-- Render tự động bằng storefront.js -->
-    </div>
-
+  <!-- Nội dung chính: Kho Tài Khoản lên trên, Kho Tool xuống dưới -->
+  <main class="container">
     <!-- ====================================================================
-         KHO TÀI KHOẢN PREMIUM, PROXY, VPN & MAIL (#kho-dich-vu)
+         1. KHO TÀI KHOẢN PREMIUM, PROXY, VPN & MAIL (#kho-dich-vu)
          ==================================================================== -->
     <section id="kho-dich-vu" class="services-section">
       <div class="services-head">
         <div class="services-badge">💎 DỊCH VỤ SỐ • TÀI KHOẢN PREMIUM • VPN • PROXY • MAIL</div>
-        <h2>Kho Tài Khoản & Dịch Vụ Hỗ Trợ Làm Kênh</h2>
+        <h2>Kho Tài Khoản &amp; Dịch Vụ Hỗ Trợ Làm Kênh</h2>
         <p>
           Cung cấp sỉ &amp; lẻ YouTube Premium, CapCut Pro, Canva Edu, Netflix, Muse AI, VPN Quốc tế, Proxy IPv6 Việt Nam &amp; Hotmail/Outlook OAuth2 — Bảo hành rõ ràng, thanh toán VietQR giao ngay qua Zalo / Telegram.
         </p>
@@ -114,27 +96,58 @@
       </div>
     </section>
 
+    <!-- ====================================================================
+         2. KHO TOOL AI TỰ ĐỘNG HÓA YOUTUBE (#kho-tool)
+         ==================================================================== -->
+    <section id="kho-tool" class="tools-section">
+      <div class="services-head">
+        <div class="services-badge" style="color:#c084fc; background:rgba(168,85,247,0.12); border-color:rgba(168,85,247,0.35);">🚀 PHẦN MỀM WINDOWS PORTABLE • KHÓA BẢN QUYỀN ED25519</div>
+        <h2>Kho Tool Tự Động Hóa YouTube Chuyên Nghiệp</h2>
+        <p>
+          Bộ 3 phần mềm Desktop bản quyền vĩnh viễn: Nuôi dàn kênh YouTube 24/7, Tạo &amp; Nhân bản giọng nói AI 100% Offline, và Sản xuất video chạy dữ liệu các năm 60FPS.
+        </p>
+      </div>
+
+      <div class="filter-bar">
+        <div class="category-tabs" id="categoryTabs">
+          <button class="cat-btn active" data-cat="all">Tất cả Tool (3)</button>
+          <button class="cat-btn" data-cat="channel-farming">Nuôi Kênh YouTube</button>
+          <button class="cat-btn" data-cat="ai-voice">Tạo Giọng Nói AI</button>
+          <button class="cat-btn" data-cat="data-video">Chạy Dữ Liệu Các Năm</button>
+        </div>
+
+        <div class="search-box">
+          <span class="search-icon">🔎</span>
+          <input type="text" id="searchInput" placeholder="Tìm tên phần mềm, tính năng..." />
+        </div>
+      </div>
+
+      <div id="toolGrid" class="tool-grid">
+        <!-- Render tự động bằng storefront.js -->
+      </div>
+    </section>
+
     <!-- Quy trình 3 bước -->
     <section id="huong-dan" class="steps-section">
       <div class="section-head">
-        <h2>Quy Trình Tải Tool & Nhận Key Bản Quyền Trong 60 Giây</h2>
+        <h2>Quy Trình Mua Hàng &amp; Nhận Key Bản Quyền Trong 60 Giây</h2>
         <p>Mua nhanh gọn không cần tạo tài khoản rườm rà — Hỗ trợ tra cứu lại Key bất cứ lúc nào trên web</p>
       </div>
       <div class="steps-grid">
         <div class="step-box">
           <div class="step-num">1</div>
-          <h3>Tải Bản Cài Đặt & Mở Lên</h3>
-          <p>Bấm nút <strong>Tải Bản Cài</strong> trên thẻ phần mềm bạn muốn dùng, giải nén file <code>.zip</code> / <code>.rar</code> và mở file chạy lên máy tính.</p>
+          <h3>Chọn Dịch Vụ Hoặc Tải Tool</h3>
+          <p>Chọn gói tài khoản/Proxy cần mua hoặc bấm <strong>Tải Bản Cài</strong> phần mềm, giải nén file <code>.rar</code> và mở lên máy tính.</p>
         </div>
         <div class="step-box">
           <div class="step-num">2</div>
-          <h3>Sao Chép Mã Máy & Quét VietQR</h3>
-          <p>Copy chuỗi <strong>Mã máy (DEVICE-XXXX-...)</strong> hiện trên phần mềm, bấm <strong>Mua Key</strong> trên web, chọn gói và quét mã QR ngân hàng tự điền sẵn nội dung.</p>
+          <h3>Quét Mã VietQR Tự Điền Sẵn</h3>
+          <p>Chọn gói hoặc số lượng cần mua, nhập SĐT Zalo/Telegram và quét mã QR MB Bank tự động tính đúng số tiền &amp; nội dung chuyển khoản.</p>
         </div>
         <div class="step-box">
           <div class="step-num">3</div>
-          <h3>Nhận Key Kích Hoạt Ngay</h3>
-          <p>Bấm xác nhận đơn và gửi nhanh qua <strong>Zalo / Telegram 0397.022.195</strong> (hoặc tra cứu ngay tại mục <strong>Tra Cứu Key</strong> trên thanh menu).</p>
+          <h3>Nhận Hàng / Key Kích Hoạt Ngay</h3>
+          <p>Bấm xác nhận đơn và gửi nhanh qua <strong>Zalo / Telegram 0964.048.884</strong> (hoặc tra cứu lại Key bất cứ lúc nào tại mục <strong>Tra Cứu Key</strong>).</p>
         </div>
       </div>
     </section>
@@ -148,7 +161,7 @@
         <p style="margin-top:4px;">Phát triển & bảo hành độc quyền bởi <strong style="color:#e2e8f0;">Trịnh AI</strong> — Hệ thống phần mềm tự động hóa AI dành cho Creator Việt Nam & Quốc tế.</p>
       </div>
       <div style="display:flex; flex-wrap:wrap; align-items:center; gap:16px;">
-        <span id="footerSupport">Liên hệ Trịnh AI (Zalo / Tele): <strong style="color:#fff;">0397.022.195</strong></span>
+        <span id="footerSupport">Liên hệ Trịnh AI (Zalo / Tele): <strong style="color:#fff;">0964.048.884</strong></span>
         <a href="admin.html" style="color:var(--text-muted); font-size:12.5px;">⚙️ Quản trị Admin</a>
       </div>
     </div>
@@ -156,10 +169,10 @@
 
   <!-- Nút liên hệ nổi góc phải -->
   <div class="floating-contact">
-    <a id="floatZalo" href="https://zalo.me/0397022195" target="_blank" rel="noopener" class="float-pill float-zalo">
-      💬 Zalo: 0397.022.195
+    <a id="floatZalo" href="https://zalo.me/0964048884" target="_blank" rel="noopener" class="float-pill float-zalo">
+      💬 Zalo: 0964.048.884
     </a>
-    <a id="floatTele" href="https://t.me/+84397022195" target="_blank" rel="noopener" class="float-pill float-tele">
+    <a id="floatTele" href="https://t.me/+84964048884" target="_blank" rel="noopener" class="float-pill float-tele">
       ✈️ Nhắn Telegram
     </a>
   </div>
