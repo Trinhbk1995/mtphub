@@ -1,6 +1,7 @@
 // ============================================================================
 // MTP HUB (mtphub.com) - STOREFRONT INTERACTIVE LOGIC
 // ============================================================================
+const CLOUD_STORE_API = 'https://api.mtpbox.site';
 
 const state = {
   settings: {},
@@ -13,7 +14,9 @@ const state = {
   serviceSearchQuery: '',
   checkoutTool: null,
   checkoutPlanId: null,
-  checkoutService: null
+  checkoutService: null,
+  activeServicePollTimer: null,
+  lastDeliveredText: ''
 };
 
 function formatVnd(amount) {
@@ -867,17 +870,47 @@ function downloadLicFile(licenseKey, orderId) {
   showToast(`📥 Đã tải file license.lic cho đơn ${orderId}! Đặt cạnh file .exe là nhận ngay.`);
 }
 
+function downloadAccountsTxtFile(text, orderId) {
+  const blob = new Blob([String(text || '').trim() + '\n'], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `mtphub-${orderId || 'taikhoan'}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast(`📥 Đã tải file tài khoản cho đơn ${orderId}!`);
+}
+
 async function runOrderLookup() {
   const q = (document.getElementById('lookupInput').value || '').trim();
   const out = document.getElementById('lookupResults');
   if (q.length < 6) {
-    out.innerHTML = `<p style="color:#fbbf24; font-size:13.5px;">⚠️ Vui lòng nhập đầy đủ SĐT Zalo, Mã máy (DEVICE-...) hoặc Mã đơn (MTP-...).</p>`;
+    out.innerHTML = `<p style="color:#fbbf24; font-size:13.5px;">⚠️ Vui lòng nhập đầy đủ SĐT Zalo, Mã máy (DEVICE-...) hoặc Mã đơn (MTP...).</p>`;
     return;
   }
 
-  out.innerHTML = `<p style="color:var(--text-secondary); font-size:13.5px;">⏳ Đang tra cứu dữ liệu bản quyền...</p>`;
+  out.innerHTML = `<p style="color:var(--text-secondary); font-size:13.5px;">⏳ Đang tra cứu đơn hàng &amp; tài khoản đã mua...</p>`;
 
   let orders = [];
+  const seenIds = new Set();
+
+  // 1. Tra cứu đơn dịch vụ & tài khoản trực tuyến trên Cloudflare (api.mtpbox.site)
+  try {
+    const cloudRes = await fetch(`${CLOUD_STORE_API}/api/orders/lookup?q=${encodeURIComponent(q)}`, { cache: 'no-store' });
+    const cloudData = await cloudRes.json();
+    if (cloudData && cloudData.ok && Array.isArray(cloudData.orders)) {
+      cloudData.orders.forEach(o => {
+        if (!seenIds.has(o.id)) {
+          seenIds.add(o.id);
+          orders.push(o);
+        }
+      });
+    }
+  } catch {}
+
+  // 2. Tra cứu đơn Tool bản quyền trên server nội bộ (nếu có)
   try {
     const res = await fetch('/api/lookup', {
       method: 'POST',
@@ -885,45 +918,77 @@ async function runOrderLookup() {
       body: JSON.stringify({ query: q })
     });
     const data = await res.json();
-    if (data && data.ok) orders = data.orders || [];
+    if (data && data.ok && Array.isArray(data.orders)) {
+      data.orders.forEach(o => {
+        if (!seenIds.has(o.id)) {
+          seenIds.add(o.id);
+          orders.push(o);
+        }
+      });
+    }
   } catch {
     const localOrders = JSON.parse(localStorage.getItem('mtphub_local_orders') || '[]');
-    orders = localOrders.filter(
-      o =>
-        String(o.id).toLowerCase() === q.toLowerCase() ||
-        String(o.hardwareId).toLowerCase() === q.toLowerCase() ||
-        String(o.customerPhone).replace(/[^0-9]/g, '') === q.replace(/[^0-9]/g, '')
-    );
+    localOrders
+      .filter(
+        o =>
+          String(o.id).toLowerCase() === q.toLowerCase() ||
+          String(o.hardwareId || '').toLowerCase() === q.toLowerCase() ||
+          String(o.customerPhone || '').replace(/[^0-9]/g, '') === q.replace(/[^0-9]/g, '')
+      )
+      .forEach(o => {
+        if (!seenIds.has(o.id)) {
+          seenIds.add(o.id);
+          orders.push(o);
+        }
+      });
   }
 
   if (!orders.length) {
     out.innerHTML = `
       <div style="padding:18px; border-radius:12px; background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); font-size:13.5px;">
-        Không tìm thấy đơn hàng khớp với <strong>${escapeHtml(q)}</strong>. Nếu bạn vừa chuyển khoản, hãy nhắn Zalo <strong>0964.048.884</strong> để được kích hoạt ngay nhé!
+        Không tìm thấy đơn hàng khớp với <strong>${escapeHtml(q)}</strong>. Nếu bạn vừa chuyển khoản, hãy nhắn Zalo <strong>0964.048.884</strong> để được duyệt ngay nhé!
       </div>`;
     return;
   }
 
+  state.lookupCache = {};
   out.innerHTML = orders
     .map(o => {
+      const isService = o.orderType === 'service' || o.hardwareId === 'DICH_VU_SO';
       const statusMap = {
-        pending: '<span class="status-badge status-pending">⏳ Đang chờ xác nhận & cấp Key</span>',
-        paid: '<span class="status-badge status-paid">💎 Đã thanh toán — Đang tạo Key</span>',
-        key_sent: '<span class="status-badge status-key_sent">✅ Đã cấp Key bản quyền</span>',
+        pending: '<span class="status-badge status-pending">⏳ Đang chờ xác nhận thanh toán</span>',
+        paid: '<span class="status-badge status-paid">💎 Đã thanh toán — Đang xử lý</span>',
+        paid_manual: '<span class="status-badge status-paid">💎 Đã thanh toán — Chờ shop giao tay</span>',
+        key_sent: isService
+          ? '<span class="status-badge status-key_sent">✅ Đã giao tài khoản</span>'
+          : '<span class="status-badge status-key_sent">✅ Đã cấp Key bản quyền</span>',
         cancelled: '<span class="status-badge status-cancelled">Đã hủy</span>'
       };
 
-      const keyBlock =
-        o.status === 'key_sent' && o.licenseKey
-          ? `<div style="margin-top:12px; padding:12px; border-radius:10px; background:#070913; border:1px solid rgba(16,185,129,0.4);">
+      state.lookupCache[o.id] = o.licenseKey || '';
+
+      let deliveryBlock = '';
+      if (o.status === 'key_sent' && o.licenseKey) {
+        if (isService) {
+          deliveryBlock = `<div style="margin-top:12px; padding:12px; border-radius:10px; background:#070913; border:1px solid rgba(16,185,129,0.45);">
+               <div style="font-size:12px; color:#34d399; font-weight:800; margin-bottom:6px;">🎁 TÀI KHOẢN / DỊCH VỤ ĐÃ GIAO:</div>
+               <pre class="mono" style="white-space:pre-wrap; word-break:break-all; font-size:12.5px; color:#a5f3fc; margin-bottom:10px; max-height:200px; overflow-y:auto;">${escapeHtml(o.licenseKey)}</pre>
+               <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                 <button type="button" class="btn btn-emerald btn-sm" onclick="copyRawText(state.lookupCache['${escapeHtml(o.id)}'], 'Đã copy tài khoản')">📋 Sao Chép Tài Khoản</button>
+                 <button type="button" class="btn btn-outline btn-sm" onclick="downloadAccountsTxtFile(state.lookupCache['${escapeHtml(o.id)}'], '${escapeHtml(o.id)}')">📥 Tải File .TXT</button>
+               </div>
+             </div>`;
+        } else {
+          deliveryBlock = `<div style="margin-top:12px; padding:12px; border-radius:10px; background:#070913; border:1px solid rgba(16,185,129,0.4);">
                <div style="font-size:12px; color:#34d399; font-weight:700; margin-bottom:6px;">🔑 MÃ KEY BẢN QUYỀN CỦA BẠN:</div>
                <div class="mono" style="word-break:break-all; font-size:13px; color:#fff; margin-bottom:10px;">${escapeHtml(o.licenseKey)}</div>
                <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                 <button type="button" class="btn btn-emerald btn-sm" onclick="copyRawText('${escapeHtml(o.licenseKey)}', 'Đã copy Key')">📋 Sao Chép Key</button>
-                 <button type="button" class="btn btn-outline btn-sm" onclick="downloadLicFile('${escapeHtml(o.licenseKey)}', '${escapeHtml(o.id)}')">📥 Tải file license.lic</button>
+                 <button type="button" class="btn btn-emerald btn-sm" onclick="copyRawText(state.lookupCache['${escapeHtml(o.id)}'], 'Đã copy Key')">📋 Sao Chép Key</button>
+                 <button type="button" class="btn btn-outline btn-sm" onclick="downloadLicFile(state.lookupCache['${escapeHtml(o.id)}'], '${escapeHtml(o.id)}')">📥 Tải file license.lic</button>
                </div>
-             </div>`
-          : '';
+             </div>`;
+        }
+      }
 
       return `
         <div style="padding:16px; border-radius:14px; background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); margin-bottom:12px;">
@@ -933,9 +998,9 @@ async function runOrderLookup() {
           </div>
           <div style="font-size:14px; font-weight:700;">${escapeHtml(o.toolName)} — <span style="color:#a5b4fc;">${escapeHtml(o.planName)}</span></div>
           <div style="font-size:12.5px; color:var(--text-secondary); margin-top:4px;">
-            Mã máy: <span class="mono" style="color:#e2e8f0;">${escapeHtml(o.hardwareId)}</span> • Giá: <strong>${formatVnd(o.amount)}</strong>
+            ${isService ? 'Dịch vụ giao tại Web' : `Mã máy: <span class="mono" style="color:#e2e8f0;">${escapeHtml(o.hardwareId)}</span>`} • Tổng tiền: <strong style="color:#34d399;">${formatVnd(o.amount)}</strong>
           </div>
-          ${keyBlock}
+          ${deliveryBlock}
         </div>`;
     })
     .join('');
@@ -1201,14 +1266,76 @@ function refreshServiceQrPreview() {
   }
 }
 
+function stopServiceOrderPoll() {
+  if (state.activeServicePollTimer) {
+    clearInterval(state.activeServicePollTimer);
+    state.activeServicePollTimer = null;
+  }
+}
+
+function renderDeliveredAccountsPanel(order) {
+  stopServiceOrderPoll();
+  const successEl = document.getElementById('svcCheckoutSuccessView');
+  if (!successEl) return;
+
+  const list = Array.isArray(order.delivered_list) ? order.delivered_list : [];
+  const fullText = list.join('\n');
+  state.lastDeliveredText = fullText;
+
+  successEl.style.display = 'block';
+  successEl.innerHTML = `
+    <div style="width:64px; height:64px; border-radius:50%; background:rgba(16,185,129,0.2); border:2px solid var(--accent-emerald); color:#34d399; font-size:30px; display:flex; align-items:center; justify-content:center; margin:0 auto 12px; box-shadow:0 0 28px rgba(16,185,129,0.4);">✓</div>
+    <h3 style="font-size:22px; font-weight:900; color:#34d399; margin-bottom:6px;">🎉 ĐÃ GIAO TÀI KHOẢN THÀNH CÔNG!</h3>
+    <p style="color:var(--text-secondary); font-size:13.5px; max-width:560px; margin:0 auto 16px;">
+      Đơn hàng <strong class="mono" style="color:#38bdf8;">${escapeHtml(order.id)}</strong> (${escapeHtml(order.product_name)} × ${Number(order.quantity)}) đã được duyệt. Bạn hãy sao chép hoặc tải file tài khoản bên dưới (có thể xem lại bất cứ lúc nào tại mục <strong>Tra Cứu Key / Đơn Hàng</strong>):
+    </p>
+    <div style="background:#050814; border:1.5px solid rgba(16,185,129,0.55); border-radius:14px; padding:16px; max-width:640px; margin:0 auto 18px; text-align:left;">
+      <div style="font-size:12px; font-weight:800; color:#34d399; margin-bottom:8px; letter-spacing:0.4px;">🎁 DANH SÁCH TÀI KHOẢN CỦA BẠN (${list.length} mục):</div>
+      <pre class="mono" style="white-space:pre-wrap; word-break:break-all; font-size:13px; color:#e0f2fe; line-height:1.65; max-height:260px; overflow-y:auto;">${escapeHtml(fullText)}</pre>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+      <button type="button" class="btn btn-emerald btn-lg" onclick="copyRawText(state.lastDeliveredText, 'Đã copy toàn bộ tài khoản!')">📋 Copy Toàn Bộ Tài Khoản</button>
+      <button type="button" class="btn btn-primary btn-lg" onclick="downloadAccountsTxtFile(state.lastDeliveredText, '${escapeHtml(order.id)}')">📥 Tải File .TXT Về Máy</button>
+    </div>
+  `;
+  showToast(`🎉 Đơn ${order.id} đã được duyệt — Tài khoản đã hiện ngay trên màn hình!`);
+}
+
+async function pollServiceOrderOnce(orderId, phoneDigits, manualClick = false) {
+  try {
+    const res = await fetch(
+      `${CLOUD_STORE_API}/api/orders/${encodeURIComponent(orderId)}?phone=${encodeURIComponent(phoneDigits)}`,
+      { cache: 'no-store' }
+    );
+    const data = await res.json();
+    if (data && data.ok && data.order) {
+      if (data.order.status === 'delivered') {
+        renderDeliveredAccountsPanel(data.order);
+      } else if (data.order.status === 'cancelled') {
+        stopServiceOrderPoll();
+        const badge = document.getElementById('svcLiveStatusBadge');
+        if (badge) {
+          badge.style.color = '#fb7185';
+          badge.textContent = '❌ Đơn hàng đã bị hủy. Vui lòng liên hệ Zalo shop nếu có nhầm lẫn.';
+        }
+      } else if (manualClick) {
+        showToast('⏳ Đơn vẫn đang chờ duyệt — ngay khi shop bấm duyệt, tài khoản sẽ tự hiện ra!');
+      }
+    }
+  } catch {
+    if (manualClick) showToast('⚠️ Không kiểm tra được lúc này, hệ thống sẽ tự thử lại sau 3 giây.');
+  }
+}
+
 async function submitServiceCheckoutOrder() {
   if (!state.checkoutService) return;
   const { group, item } = state.checkoutService;
-  const qty = Math.max(1, Math.min(100000, Math.floor(Number(document.getElementById('svcCkQty')?.value) || 1)));
+  const qty = Math.max(1, Math.min(10000, Math.floor(Number(document.getElementById('svcCkQty')?.value) || 1)));
   const customerPhone = (document.getElementById('svcCkPhone')?.value || '').trim();
+  const phoneDigits = customerPhone.replace(/[^0-9]/g, '');
   const note = (document.getElementById('svcCkNote')?.value || '').trim();
 
-  if (!customerPhone || customerPhone.length < 8) {
+  if (phoneDigits.length < 8) {
     showToast('⚠️ Vui lòng nhập Số điện thoại Zalo / Telegram nhận hàng!');
     document.getElementById('svcCkPhone')?.focus();
     return;
@@ -1217,51 +1344,73 @@ async function submitServiceCheckoutOrder() {
   const totalAmount = (Number(item.price) || 0) * qty;
   const btn = document.getElementById('submitServiceOrderBtn');
   btn.disabled = true;
-  btn.textContent = '⏳ Đang tạo đơn dịch vụ...';
+  btn.textContent = '⏳ Đang tạo mã đơn & kết nối kho...';
 
   let createdOrder = null;
+  let cloudConnected = false;
   try {
-    const res = await fetch('/api/orders', {
+    const res = await fetch(`${CLOUD_STORE_API}/api/orders`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        orderType: 'service',
-        serviceGroupId: group.id,
         serviceItemId: item.id,
         quantity: qty,
-        customerPhone,
+        customerPhone: phoneDigits,
         note
       })
     });
     const data = await res.json();
     if (!res.ok || !data.ok) throw new Error(data.error || 'Không thể lưu đơn');
     createdOrder = data.order;
+    cloudConnected = true;
   } catch {
+    const fallbackId = 'MTP' + Math.floor(100000 + Math.random() * 900000);
     createdOrder = {
-      id: 'MTP-' + Math.floor(100000 + Math.random() * 900000),
-      toolName: `[${group.brand}] ${item.name}`,
-      planName: `SL: ${qty} ${group.unit || 'gói'} × ${formatVnd(item.price)}`,
-      amount: totalAmount,
-      hardwareId: 'DICH_VU_SO',
-      customerPhone,
+      id: fallbackId,
+      product_name: item.name,
+      quantity: qty,
+      total_amount: totalAmount,
+      transfer_memo: fallbackId,
+      customer_phone: phoneDigits,
       status: 'pending'
     };
-    const localOrders = JSON.parse(localStorage.getItem('mtphub_local_orders') || '[]');
-    localOrders.unshift(createdOrder);
-    localStorage.setItem('mtphub_local_orders', JSON.stringify(localOrders));
   } finally {
     btn.disabled = false;
-    btn.textContent = '✅ Xác Nhận Đã Chuyển & Nhận Hàng Ngay';
+    btn.textContent = '✅ Tạo Đơn & Chờ Nhận Tài Khoản Ngay Tại Web';
   }
+
+  // Lưu dự phòng local
+  try {
+    const localOrders = JSON.parse(localStorage.getItem('mtphub_local_orders') || '[]');
+    localOrders.unshift({
+      id: createdOrder.id,
+      orderType: 'service',
+      toolName: `[${group.brand}] ${item.name}`,
+      planName: `SL: ${qty} ${group.unit || 'gói'} × ${formatVnd(item.price)}`,
+      amount: createdOrder.total_amount || totalAmount,
+      hardwareId: 'DICH_VU_SO',
+      customerPhone: phoneDigits,
+      status: 'pending'
+    });
+    localStorage.setItem('mtphub_local_orders', JSON.stringify(localOrders.slice(0, 50)));
+  } catch {}
+
+  const bank = state.bankConfig || {};
+  const bankId = (bank.bankId || 'MB').trim();
+  const accNo = (bank.accountNo || '92219951995').trim();
+  const accName = (bank.accountName || 'NONG VAN TRINH').trim();
+  const memoCode = createdOrder.transfer_memo || createdOrder.id;
+  const finalAmount = Number(createdOrder.total_amount || totalAmount);
+  const qrUrl = `https://img.vietqr.io/image/${encodeURIComponent(bankId)}-${encodeURIComponent(accNo)}-compact2.png?amount=${finalAmount}&addInfo=${encodeURIComponent(memoCode)}&accountName=${encodeURIComponent(accName)}`;
 
   const phoneShop = String(state.settings.zalo || state.settings.phone || '0964048884').replace(/[^0-9]/g, '');
   const teleHref = state.settings.telegramLink || `https://t.me/+84${phoneShop.replace(/^0/, '')}`;
   const orderSummaryMsg =
-    `Chào MTP Hub, mình vừa đặt mua dịch vụ!\n` +
+    `Chào MTP Hub, mình vừa đặt đơn trên web!\n` +
     `- Mã đơn: ${createdOrder.id}\n` +
     `- Dịch vụ: [${group.brand}] ${item.name}\n` +
-    `- Số lượng: ${qty} ${group.unit || 'gói'} (Tổng: ${formatVnd(totalAmount)})\n` +
-    `- SĐT nhận hàng: ${customerPhone}` +
+    `- Số lượng: ${qty} ${group.unit || 'gói'} (Tổng: ${formatVnd(finalAmount)})\n` +
+    `- SĐT: ${phoneDigits}` +
     (note ? `\n- Ghi chú: ${note}` : '');
 
   state.lastServiceOrderMsg = orderSummaryMsg;
@@ -1273,25 +1422,39 @@ async function submitServiceCheckoutOrder() {
   const successEl = document.getElementById('svcCheckoutSuccessView');
   successEl.style.display = 'block';
   successEl.innerHTML = `
-    <div style="width:60px; height:60px; border-radius:50%; background:rgba(16,185,129,0.18); border:2px solid var(--accent-emerald); color:#34d399; font-size:28px; display:flex; align-items:center; justify-content:center; margin:0 auto 14px;">✓</div>
-    <h3 style="font-size:22px; font-weight:800; margin-bottom:6px;">Đã Ghi Nhận Đơn Hàng <span class="mono" style="color:#34d399;">${escapeHtml(createdOrder.id)}</span></h3>
-    <p style="color:var(--text-secondary); font-size:14px; max-width:540px; margin:0 auto 18px;">
-      Chi tiết đơn dịch vụ đã được <strong>tự động copy vào bộ nhớ tạm</strong>. Bạn bấm Zalo hoặc Telegram bên dưới rồi <strong>Dán (Ctrl+V)</strong> gửi shop để nhận tài khoản / proxy ngay lập tức nhé!
+    <div style="display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.45); color:#fcd34d; font-size:12.5px; font-weight:800; margin-bottom:10px;" id="svcLiveStatusBadge">
+      ⏳ Đang chờ duyệt thanh toán — Tài khoản sẽ tự bật ra ngay tại màn hình này (tự kiểm tra mỗi 3s)...
+    </div>
+    <h3 style="font-size:21px; font-weight:900; margin-bottom:6px;">Mã Đơn Hàng: <span class="mono" style="color:#38bdf8;">${escapeHtml(createdOrder.id)}</span></h3>
+    <p style="color:var(--text-secondary); font-size:13.5px; max-width:560px; margin:0 auto 14px;">
+      Quét mã QR bên dưới (nếu bạn chưa chuyển) với đúng nội dung <strong class="mono" style="color:#fbbf24;">${escapeHtml(memoCode)}</strong> rồi <strong>giữ nguyên màn hình này</strong> — ngay khi shop bấm duyệt, tài khoản sẽ tự động hiển thị ra tại đây!
     </p>
-    <div style="background:rgba(7,9,19,0.75); border:1px solid var(--border-subtle); border-radius:12px; padding:14px; max-width:520px; margin:0 auto 20px; text-align:left; font-size:13px;" class="mono">
-      <div>Mã đơn: <strong style="color:#38bdf8;">${escapeHtml(createdOrder.id)}</strong></div>
-      <div>Dịch vụ: <strong>${escapeHtml(item.name)}</strong></div>
-      <div>Số lượng: <strong style="color:#c084fc;">${qty} ${escapeHtml(group.unit || 'gói')}</strong> • Tổng tiền: <strong style="color:#34d399;">${formatVnd(totalAmount)}</strong></div>
-      <div>SĐT Zalo/Tele: <strong>${escapeHtml(customerPhone)}</strong></div>
+    <div style="display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:18px; margin-bottom:16px;">
+      <div style="background:#fff; padding:10px; border-radius:14px; width:190px; box-shadow:0 8px 24px rgba(0,0,0,0.4);">
+        <img src="${qrUrl}" alt="VietQR ${escapeHtml(memoCode)}" style="width:100%; display:block; border-radius:8px;" onerror="this.onerror=null;this.src='images/mb-qr-fallback.jpg';" />
+      </div>
+      <div style="background:rgba(7,9,19,0.75); border:1px solid var(--border-subtle); border-radius:12px; padding:14px 16px; min-width:270px; max-width:380px; text-align:left; font-size:13px;" class="mono">
+        <div style="margin-bottom:4px;">Mã đơn: <strong style="color:#38bdf8;">${escapeHtml(createdOrder.id)}</strong></div>
+        <div style="margin-bottom:4px;">Dịch vụ: <strong>${escapeHtml(item.name)}</strong></div>
+        <div style="margin-bottom:4px;">Số lượng: <strong style="color:#c084fc;">${qty} ${escapeHtml(group.unit || 'gói')}</strong></div>
+        <div style="margin-bottom:4px;">Số tiền: <strong style="color:#34d399; font-size:15px;">${formatVnd(finalAmount)}</strong></div>
+        <div style="margin-bottom:4px;">Nội dung CK: <strong style="color:#fbbf24;">${escapeHtml(memoCode)}</strong> <button type="button" class="copy-mini-btn" onclick="copyRawText('${escapeHtml(memoCode)}', 'Đã copy mã CK')">Copy</button></div>
+        <div>SĐT nhận: <strong>${escapeHtml(phoneDigits)}</strong></div>
+      </div>
     </div>
     <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
-      <a href="https://zalo.me/${phoneShop}" target="_blank" rel="noopener" class="btn btn-zalo btn-lg">💬 Gửi Đơn Qua Zalo (${formatPhoneDots(phoneShop)})</a>
-      <a href="${escapeHtml(teleHref)}" target="_blank" rel="noopener" class="btn btn-tele btn-lg">✈️ Gửi Đơn Qua Telegram</a>
-    </div>
-    <div style="margin-top:14px;">
-      <button type="button" class="btn btn-outline btn-sm" onclick="copyRawText(state.lastServiceOrderMsg, 'Đã copy tin nhắn đơn hàng')">📋 Copy Lại Nội Dung Gửi Shop</button>
+      <button type="button" class="btn btn-emerald" onclick="pollServiceOrderOnce('${escapeHtml(createdOrder.id)}', '${escapeHtml(phoneDigits)}', true)">🔄 Kiểm Tra Ngay</button>
+      <a href="https://zalo.me/${phoneShop}" target="_blank" rel="noopener" class="btn btn-zalo">💬 Nhắn Zalo Duyệt Nhanh (${formatPhoneDots(phoneShop)})</a>
+      <a href="${escapeHtml(teleHref)}" target="_blank" rel="noopener" class="btn btn-tele">✈️ Telegram</a>
     </div>
   `;
+
+  stopServiceOrderPoll();
+  if (cloudConnected) {
+    state.activeServicePollTimer = setInterval(() => {
+      pollServiceOrderOnce(createdOrder.id, phoneDigits);
+    }, 3000);
+  }
 }
 
 // ============================================================================
@@ -1303,6 +1466,7 @@ function openModal(id) {
 }
 
 function closeModal(id) {
+  if (id === 'serviceCheckoutModal') stopServiceOrderPoll();
   document.getElementById(id)?.classList.remove('open');
   if (!document.querySelector('.modal-backdrop.open')) {
     document.body.style.overflow = '';

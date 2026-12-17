@@ -205,7 +205,7 @@ window.MTPHUB_DEFAULT_DATA = {
         {
           "id": "muse-1b-gmail",
           "name": "Muse AI 1B Token — Gmail [BH 12H]",
-          "price": 1000,
+          "price": 2000,
           "tags": [
             "1B Token",
             "Gmail",
@@ -216,7 +216,7 @@ window.MTPHUB_DEFAULT_DATA = {
         {
           "id": "muse-buff",
           "name": "Buff Muse 1–30B Token [Order chính chủ]",
-          "price": 1000,
+          "price": 2000,
           "tags": [
             "Order chính chủ",
             "1–30B Token"
@@ -226,7 +226,7 @@ window.MTPHUB_DEFAULT_DATA = {
         {
           "id": "muse-30b",
           "name": "MUSE AI 30B TOKEN [BH 2H]",
-          "price": 30000,
+          "price": 40000,
           "tags": [
             "30B Token",
             "BH 2H"
