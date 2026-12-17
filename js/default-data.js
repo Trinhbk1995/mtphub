@@ -194,29 +194,27 @@ window.MTPHUB_DEFAULT_DATA = {
       "items": [
         {
           "id": "muse-2b",
-          "name": "MUSE AI 2B TOKEN [BH 2H]",
-          "price": 5000,
+          "name": "MUSE AI 2B TOKEN",
+          "price": 2000,
           "tags": [
-            "2B Token",
-            "BH 2H"
+            "2B Token"
           ],
           "popular": false
         },
         {
           "id": "muse-1b-gmail",
-          "name": "Muse AI 1B Token — Gmail [BH 12H]",
-          "price": 2000,
+          "name": "Muse AI 1B Token — Gmail",
+          "price": 1000,
           "tags": [
             "1B Token",
-            "Gmail",
-            "BH 12H"
+            "Gmail"
           ],
           "popular": false
         },
         {
           "id": "muse-buff",
           "name": "Buff Muse 1–30B Token [Order chính chủ]",
-          "price": 2000,
+          "price": 1000,
           "tags": [
             "Order chính chủ",
             "1–30B Token"
@@ -225,11 +223,10 @@ window.MTPHUB_DEFAULT_DATA = {
         },
         {
           "id": "muse-30b",
-          "name": "MUSE AI 30B TOKEN [BH 2H]",
+          "name": "MUSE AI 30B TOKEN",
           "price": 40000,
           "tags": [
-            "30B Token",
-            "BH 2H"
+            "30B Token"
           ],
           "popular": true
         }
