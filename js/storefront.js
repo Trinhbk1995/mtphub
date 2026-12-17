@@ -2,6 +2,7 @@
 // MTP HUB (mtphub.com) - STOREFRONT INTERACTIVE LOGIC
 // ============================================================================
 const CLOUD_STORE_API = 'https://api.mtpbox.site';
+const IS_LOCAL_SERVER = ['localhost', '127.0.0.1'].includes(window.location.hostname);
 
 const state = {
   settings: {},
@@ -294,33 +295,35 @@ function getToolThumbnailHtml(tool) {
 }
 
 async function loadStoreData() {
-  try {
-    const res = await fetch('/api/store', { cache: 'no-store' });
-    if (!res.ok) throw new Error('Static fallback');
-    const data = await res.json();
-    if (data && data.ok) {
-      state.settings = data.settings || {};
-      state.bankConfig = data.bankConfig || {};
-      state.tools = data.tools || [];
-      state.services = data.services || [];
-      applySettingsToDom();
-      renderToolsGrid();
-      renderServiceTabs();
-      renderServicesCatalog();
-      return;
-    }
-  } catch {
-    // Fallback cho chế độ Hosting tĩnh (Cloudflare Pages / GitHub Pages)
-    if (window.MTPHUB_DEFAULT_DATA) {
-      state.settings = window.MTPHUB_DEFAULT_DATA.settings || {};
-      state.bankConfig = window.MTPHUB_DEFAULT_DATA.bankConfig || {};
-      state.tools = window.MTPHUB_DEFAULT_DATA.tools || [];
-      state.services = window.MTPHUB_DEFAULT_DATA.services || [];
-      applySettingsToDom();
-      renderToolsGrid();
-      renderServiceTabs();
-      renderServicesCatalog();
-    }
+  if (IS_LOCAL_SERVER) {
+    try {
+      const res = await fetch('/api/store', { cache: 'no-store' });
+      if (!res.ok) throw new Error('Static fallback');
+      const data = await res.json();
+      if (data && data.ok) {
+        state.settings = data.settings || {};
+        state.bankConfig = data.bankConfig || {};
+        state.tools = data.tools || [];
+        state.services = data.services || [];
+        applySettingsToDom();
+        renderToolsGrid();
+        renderServiceTabs();
+        renderServicesCatalog();
+        return;
+      }
+    } catch {}
+  }
+
+  // Chế độ Hosting tĩnh trực tuyến (mtphub.com) hoặc fallback
+  if (window.MTPHUB_DEFAULT_DATA) {
+    state.settings = window.MTPHUB_DEFAULT_DATA.settings || {};
+    state.bankConfig = window.MTPHUB_DEFAULT_DATA.bankConfig || {};
+    state.tools = window.MTPHUB_DEFAULT_DATA.tools || [];
+    state.services = window.MTPHUB_DEFAULT_DATA.services || [];
+    applySettingsToDom();
+    renderToolsGrid();
+    renderServiceTabs();
+    renderServicesCatalog();
   }
 }
 
@@ -910,23 +913,27 @@ async function runOrderLookup() {
     }
   } catch {}
 
-  // 2. Tra cứu đơn Tool bản quyền trên server nội bộ (nếu có)
-  try {
-    const res = await fetch('/api/lookup', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: q })
-    });
-    const data = await res.json();
-    if (data && data.ok && Array.isArray(data.orders)) {
-      data.orders.forEach(o => {
-        if (!seenIds.has(o.id)) {
-          seenIds.add(o.id);
-          orders.push(o);
-        }
+  // 2. Tra cứu đơn Tool bản quyền trên server nội bộ (khi chạy localhost) hoặc localStorage
+  if (IS_LOCAL_SERVER) {
+    try {
+      const res = await fetch('/api/lookup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: q })
       });
-    }
-  } catch {
+      const data = await res.json();
+      if (data && data.ok && Array.isArray(data.orders)) {
+        data.orders.forEach(o => {
+          if (!seenIds.has(o.id)) {
+            seenIds.add(o.id);
+            orders.push(o);
+          }
+        });
+      }
+    } catch {}
+  }
+
+  try {
     const localOrders = JSON.parse(localStorage.getItem('mtphub_local_orders') || '[]');
     localOrders
       .filter(
@@ -941,7 +948,7 @@ async function runOrderLookup() {
           orders.push(o);
         }
       });
-  }
+  } catch {}
 
   if (!orders.length) {
     out.innerHTML = `
@@ -1430,8 +1437,8 @@ async function submitServiceCheckoutOrder() {
       Quét mã QR bên dưới (nếu bạn chưa chuyển) với đúng nội dung <strong class="mono" style="color:#fbbf24;">${escapeHtml(memoCode)}</strong> rồi <strong>giữ nguyên màn hình này</strong> — ngay khi shop bấm duyệt, tài khoản sẽ tự động hiển thị ra tại đây!
     </p>
     <div style="display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:18px; margin-bottom:16px;">
-      <div style="background:#fff; padding:10px; border-radius:14px; width:190px; box-shadow:0 8px 24px rgba(0,0,0,0.4);">
-        <img src="${qrUrl}" alt="VietQR ${escapeHtml(memoCode)}" style="width:100%; display:block; border-radius:8px;" onerror="this.onerror=null;this.src='images/mb-qr-fallback.jpg';" />
+      <div style="background:#fff; padding:10px; border-radius:14px; width:205px; height:240px; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 24px rgba(0,0,0,0.4);">
+        <img src="${qrUrl}" alt="VietQR ${escapeHtml(memoCode)}" style="width:100%; height:100%; object-fit:contain; display:block; border-radius:8px;" onerror="this.onerror=null;this.src='images/mb-qr-fallback.jpg';" />
       </div>
       <div style="background:rgba(7,9,19,0.75); border:1px solid var(--border-subtle); border-radius:12px; padding:14px 16px; min-width:270px; max-width:380px; text-align:left; font-size:13px;" class="mono">
         <div style="margin-bottom:4px;">Mã đơn: <strong style="color:#38bdf8;">${escapeHtml(createdOrder.id)}</strong></div>
