@@ -1033,8 +1033,16 @@ function buildServiceCardHtml(group, items, isWideGrid) {
     })
     .join('');
 
+  const isFeatured = Boolean(group.featured || group.layout === 'featured');
+  const badgeRightHtml = isFeatured
+    ? `<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+         <span class="svc-featured-ribbon">${escapeHtml(group.featuredBadge || '🔥 BÁN CHẠY #1')}</span>
+         <span class="svc-count-pill">${items.length} gói</span>
+       </div>`
+    : `<span class="svc-count-pill">${items.length} gói</span>`;
+
   return `
-    <article class="svc-brand-card" style="--svc-accent:${escapeHtml(group.accent || '#6366f1')};">
+    <article class="svc-brand-card ${isFeatured ? 'svc-featured-card' : ''}" style="--svc-accent:${escapeHtml(group.accent || '#6366f1')};">
       <div class="svc-card-head">
         <div class="svc-logo-box">${getServiceBrandIcon(group.icon)}</div>
         <div class="svc-card-meta">
@@ -1042,7 +1050,7 @@ function buildServiceCardHtml(group, items, isWideGrid) {
           <h3 class="svc-brand-title">${escapeHtml(group.title)}</h3>
           <div class="svc-brand-sub">${escapeHtml(group.subtitle || '')}</div>
         </div>
-        <span class="svc-count-pill">${items.length} gói</span>
+        ${badgeRightHtml}
       </div>
       <div class="${itemsClass}">${rowsHtml}</div>
     </article>`;
@@ -1083,12 +1091,18 @@ function renderServicesCatalog() {
     return;
   }
 
-  const compactEntries = filteredGroups.filter(e => e.group.layout === 'compact');
-  const wideEntries = filteredGroups.filter(e => e.group.layout !== 'compact');
+  const featuredEntries = filteredGroups.filter(e => e.group.featured || e.group.layout === 'featured');
+  const compactEntries = filteredGroups.filter(e => !e.group.featured && e.group.layout === 'compact');
+  const wideEntries = filteredGroups.filter(e => !e.group.featured && e.group.layout !== 'compact' && e.group.layout !== 'featured');
 
   let html = '';
+  if (featuredEntries.length) {
+    html += `<div class="svc-featured-wrap">${featuredEntries
+      .map(e => buildServiceCardHtml(e.group, e.items, true))
+      .join('')}</div>`;
+  }
   if (compactEntries.length) {
-    html += `<div class="svc-compact-grid">${compactEntries
+    html += `<div class="svc-compact-grid count-${compactEntries.length}">${compactEntries
       .map(e => buildServiceCardHtml(e.group, e.items, false))
       .join('')}</div>`;
   }

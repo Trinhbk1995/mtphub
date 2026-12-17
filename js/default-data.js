@@ -1,5 +1,3 @@
-// Tệp dữ liệu công khai tự động đồng bộ từ Trang Quản Trị Admin MTP Hub
-// Dùng cho cả chế độ Hosting tĩnh 0đ (Cloudflare Pages / Vercel / GitHub Pages)
 window.MTPHUB_DEFAULT_DATA = {
   "settings": {
     "brandName": "MTP HUB",
@@ -182,6 +180,64 @@ window.MTPHUB_DEFAULT_DATA = {
   ],
   "services": [
     {
+      "id": "muse-ai",
+      "code": "MUSE",
+      "brand": "MUSE AI",
+      "title": "Muse AI Token",
+      "subtitle": "Tài khoản & gói Buff Token Muse AI tốc độ cao phục vụ sáng tạo nội dung",
+      "icon": "muse",
+      "accent": "#3b82f6",
+      "unit": "gói",
+      "bulk": true,
+      "layout": "featured",
+      "active": true,
+      "items": [
+        {
+          "id": "muse-2b",
+          "name": "MUSE AI 2B TOKEN [BH 2H]",
+          "price": 5000,
+          "tags": [
+            "2B Token",
+            "BH 2H"
+          ],
+          "popular": false
+        },
+        {
+          "id": "muse-1b-gmail",
+          "name": "Muse AI 1B Token — Gmail [BH 12H]",
+          "price": 1000,
+          "tags": [
+            "1B Token",
+            "Gmail",
+            "BH 12H"
+          ],
+          "popular": false
+        },
+        {
+          "id": "muse-buff",
+          "name": "Buff Muse 1–30B Token [Order chính chủ]",
+          "price": 1000,
+          "tags": [
+            "Order chính chủ",
+            "1–30B Token"
+          ],
+          "popular": true
+        },
+        {
+          "id": "muse-30b",
+          "name": "MUSE AI 30B TOKEN [BH 2H]",
+          "price": 30000,
+          "tags": [
+            "30B Token",
+            "BH 2H"
+          ],
+          "popular": true
+        }
+      ],
+      "featured": true,
+      "featuredBadge": "🔥 BÁN CHẠY #1 • GIÁ TỐT NHẤT"
+    },
+    {
       "id": "youtube-premium",
       "code": "YTP",
       "brand": "YOUTUBE",
@@ -305,62 +361,6 @@ window.MTPHUB_DEFAULT_DATA = {
             "BH FULL",
             "5 Ngày"
           ]
-        }
-      ]
-    },
-    {
-      "id": "muse-ai",
-      "code": "MUSE",
-      "brand": "MUSE AI",
-      "title": "Muse AI Token",
-      "subtitle": "Tài khoản & gói Buff Token Muse AI tốc độ cao phục vụ sáng tạo nội dung",
-      "icon": "muse",
-      "accent": "#3b82f6",
-      "unit": "gói",
-      "bulk": true,
-      "layout": "compact",
-      "active": true,
-      "items": [
-        {
-          "id": "muse-2b",
-          "name": "MUSE AI 2B TOKEN [BH 2H]",
-          "price": 15000,
-          "tags": [
-            "2B Token",
-            "BH 2H"
-          ],
-          "popular": false
-        },
-        {
-          "id": "muse-1b-gmail",
-          "name": "Muse AI 1B Token — Gmail [BH 12H]",
-          "price": 10000,
-          "tags": [
-            "1B Token",
-            "Gmail",
-            "BH 12H"
-          ],
-          "popular": false
-        },
-        {
-          "id": "muse-buff",
-          "name": "Buff Muse 1–30B Token [Order chính chủ]",
-          "price": 6000,
-          "tags": [
-            "Order chính chủ",
-            "1–30B Token"
-          ],
-          "popular": true
-        },
-        {
-          "id": "muse-30b",
-          "name": "MUSE AI 30B TOKEN [BH 2H]",
-          "price": 50000,
-          "tags": [
-            "30B Token",
-            "BH 2H"
-          ],
-          "popular": true
         }
       ]
     },
